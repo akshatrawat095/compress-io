@@ -49,19 +49,17 @@ jobs:
             ---
 
             ### ✨ What's New
-            - **Native Windows ARM64 Support:** Added native `aarch64-pc-windows-msvc` desktop + installer builds paired with a pinned SHA-256 `winarm64` FFmpeg runtime alongside Linux ARM64 and Apple Silicon.
-            - **Custom Frameless Windows Installer:** Replaced the stock NSIS wizard with a bespoke botanical-sage WebView2 setup window featuring custom install location selection, live disk space checks, Explorer right-click integration (`Compress with Compress I/O`), atomic rollback, UAC elevation, full Uninstall cleanup, and headless `/S` + `/P` update support.
-            - **Decoupled SHA-256 FFmpeg Runtime Cache:** Moved FFmpeg out of app bundles into a permanent **SHA-256 verified** local cache (`EngineSetupModal`) downloaded once on first run — shrinking the Windows installer from ~51 MiB down to ~6.5 MiB and reducing macOS & Linux update sizes too.
-            - **VS Code-Style Silent Background Updater:** Pre-downloads and verifies updates quietly in the background with a non-intrusive `Update` header pill (`DashboardHeader`) and popup-free Windows installation (`installMode: quiet`).
-            - **Post-Install "What's New" Release Notes:** Presents release highlights once automatically after installing or upgrading and keeps changelog notes accessible anytime via the clickable header version badge.
-            - **Refreshed Studio App Icons:** Updated Windows `.ico`, macOS `.icns`, Linux PNGs, and Windows Store icons to match the botanical forest-sage `I/O` emblem.
-            - **Code & Reliability Hardening:** Resolved 27 static-analysis cleanup items across React components and hardened Tauri event listeners.
+            - **Offline-Resilient Startup & Self-Contained Linux AppImage:** Linux `.AppImage` builds now bundle the SHA-256-verified static `ffmpeg` binary for full offline portability, and lightweight installs return smoothly to the dashboard with a non-blocking `Setup Engine` pill when opened offline.
+            - **AppImage `zsync` Delta Updates:** Embedded `gh-releases-zsync` update metadata into `.AppImage` releases and published matching `.AppImage.zsync` files alongside `.AppImage.sig`.
+            - **Native Windows ARM64 Support:** Native `aarch64-pc-windows-msvc` desktop + installer builds paired with a pinned SHA-256 `winarm64` FFmpeg runtime alongside Linux ARM64 and Apple Silicon.
+            - **Custom Frameless Windows Installer:** Bespoke botanical-sage WebView2 setup window with custom install location picker, live disk space checks, Explorer right-click integration (`Compress with Compress I/O`), atomic rollback, UAC elevation, full Uninstall cleanup, and headless `/S` + `/P` update support.
+            - **VS Code-Style Silent Background Updater & "What's New" Notes:** Stages verified updates quietly with the `Update` header pill and displays release highlights after upgrading or clicking the header version badge.
 
             ---
 
             ### 💡 Hybrid Mode & Upgrade Tip
-            - **Clean Windows Shortcut Naming:** Fixed the Windows Desktop & Start Menu shortcut path (`Compress IO.lnk`) so `/` in the display name no longer splits into a `Compress I` folder containing `O.lnk`, and automatically removes any legacy `Compress I` shortcut folder during upgrade or uninstall.
-            - **Upgrading from `v0.1.60`:** Triggers a quick one-time FFmpeg runtime check/download into local cache; future updates (`v0.1.63+`) stay tiny and skip re-downloading FFmpeg automatically.
+            - **Clean Windows Shortcut Naming:** Uses `Compress IO.lnk` and automatically cleans up any earlier `Compress I` folder during upgrade or uninstall.
+            - **Upgrading from `v0.1.60`:** Lightweight packages (`Windows`, `macOS`, `.deb`) fetch and cache FFmpeg once into local app data; future updates (`v0.1.64+`) reuse it automatically without re-downloading.
             - **Keep `HYBRID ENGINE` ON (Default)** for fast 4K/HD compression (`NVENC` / `QuickSync` / `AMD VCN` / `VideoToolbox` / `VAAPI` + Dual-Engine batching), or toggle **OFF (`Tuned CPU`)** for exact **Target Size** precision.
 
             ---
@@ -118,10 +116,10 @@ jobs:
             tauri_script: ''
           - platform: ubuntu-22.04
             args: '--features cpu --ignore-version-mismatches'
-            tauri_script: ''
+            tauri_script: 'node scripts/build-linux-custom.mjs'
           - platform: ubuntu-24.04-arm
             args: '--features cpu --ignore-version-mismatches'
-            tauri_script: ''
+            tauri_script: 'node scripts/build-linux-custom.mjs'
 
     runs-on: ${{ matrix.platform }}
 
@@ -148,7 +146,7 @@ jobs:
         if: contains(matrix.platform, 'ubuntu')
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils zsync xz-utils
 
       # ── FFmpeg Runtime Decoupled ──────────────────────────────────────────
       # FFmpeg binaries are downloaded once on first run into the user's app-data
@@ -179,19 +177,17 @@ jobs:
             ---
 
             ### ✨ What's New
-            - **Native Windows ARM64 Support:** Added native `aarch64-pc-windows-msvc` desktop + installer builds paired with a pinned SHA-256 `winarm64` FFmpeg runtime alongside Linux ARM64 and Apple Silicon.
-            - **Custom Frameless Windows Installer:** Replaced the stock NSIS wizard with a bespoke botanical-sage WebView2 setup window featuring custom install location selection, live disk space checks, Explorer right-click integration (`Compress with Compress I/O`), atomic rollback, UAC elevation, full Uninstall cleanup, and headless `/S` + `/P` update support.
-            - **Decoupled SHA-256 FFmpeg Runtime Cache:** Moved FFmpeg out of app bundles into a permanent **SHA-256 verified** local cache (`EngineSetupModal`) downloaded once on first run — shrinking the Windows installer from ~51 MiB down to ~6.5 MiB and reducing macOS & Linux update sizes too.
-            - **VS Code-Style Silent Background Updater:** Pre-downloads and verifies updates quietly in the background with a non-intrusive `Update` header pill (`DashboardHeader`) and popup-free Windows installation (`installMode: quiet`).
-            - **Post-Install "What's New" Release Notes:** Presents release highlights once automatically after installing or upgrading and keeps changelog notes accessible anytime via the clickable header version badge.
-            - **Refreshed Studio App Icons:** Updated Windows `.ico`, macOS `.icns`, Linux PNGs, and Windows Store icons to match the botanical forest-sage `I/O` emblem.
-            - **Code & Reliability Hardening:** Resolved 27 static-analysis cleanup items across React components and hardened Tauri event listeners.
+            - **Offline-Resilient Startup & Self-Contained Linux AppImage:** Linux `.AppImage` builds now bundle the SHA-256-verified static `ffmpeg` binary for full offline portability, and lightweight installs return smoothly to the dashboard with a non-blocking `Setup Engine` pill when opened offline.
+            - **AppImage `zsync` Delta Updates:** Embedded `gh-releases-zsync` update metadata into `.AppImage` releases and published matching `.AppImage.zsync` files alongside `.AppImage.sig`.
+            - **Native Windows ARM64 Support:** Native `aarch64-pc-windows-msvc` desktop + installer builds paired with a pinned SHA-256 `winarm64` FFmpeg runtime alongside Linux ARM64 and Apple Silicon.
+            - **Custom Frameless Windows Installer:** Bespoke botanical-sage WebView2 setup window with custom install location picker, live disk space checks, Explorer right-click integration (`Compress with Compress I/O`), atomic rollback, UAC elevation, full Uninstall cleanup, and headless `/S` + `/P` update support.
+            - **VS Code-Style Silent Background Updater & "What's New" Notes:** Stages verified updates quietly with the `Update` header pill and displays release highlights after upgrading or clicking the header version badge.
 
             ---
 
             ### 💡 Hybrid Mode & Upgrade Tip
-            - **Clean Windows Shortcut Naming:** Fixed the Windows Desktop & Start Menu shortcut path (`Compress IO.lnk`) so `/` in the display name no longer splits into a `Compress I` folder containing `O.lnk`, and automatically removes any legacy `Compress I` shortcut folder during upgrade or uninstall.
-            - **Upgrading from `v0.1.60`:** Triggers a quick one-time FFmpeg runtime check/download into local cache; future updates (`v0.1.63+`) stay tiny and skip re-downloading FFmpeg automatically.
+            - **Clean Windows Shortcut Naming:** Uses `Compress IO.lnk` and automatically cleans up any earlier `Compress I` folder during upgrade or uninstall.
+            - **Upgrading from `v0.1.60`:** Lightweight packages (`Windows`, `macOS`, `.deb`) fetch and cache FFmpeg once into local app data; future updates (`v0.1.64+`) reuse it automatically without re-downloading.
             - **Keep `HYBRID ENGINE` ON (Default)** for fast 4K/HD compression (`NVENC` / `QuickSync` / `AMD VCN` / `VideoToolbox` / `VAAPI` + Dual-Engine batching), or toggle **OFF (`Tuned CPU`)** for exact **Target Size** precision.
 
             ---
@@ -226,6 +222,12 @@ jobs:
 
             Built with ❤️ using Tauri v2 + React.
           args: ${{ matrix.args }}
+
+      - name: Upload AppImage zsync files (Linux)
+        if: contains(matrix.platform, 'ubuntu')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ github.ref_name }}" src-tauri/target/release/bundle/appimage/*.zsync --clobber
 
       # 🛡️ SECURITY: Cryptographic Sigstore provenance attestation for compiled installer bundles
       - name: Attest Build Provenance (Windows)

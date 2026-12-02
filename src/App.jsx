@@ -18,7 +18,7 @@ import NumberFlow from "@number-flow/react";
 import { useUpdater } from "./hooks/useUpdater";
 import { useFfmpegRuntime } from "./hooks/useFfmpegRuntime";
 
-const FALLBACK_APP_VERSION = typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "0.1.62";
+const FALLBACK_APP_VERSION = typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "0.1.63";
 
 export default function App() {
   const [showIntro, setShowIntro] = useState(true);
@@ -427,6 +427,10 @@ export default function App() {
     isStoppingRef.current = false;
     setProgress(0); setTimeLeft(null);
     if (fileQueue.length === 0) return;
+    if (!ffmpegRuntime.isReady) {
+      ffmpegRuntime.openSetup();
+      return;
+    }
 
     setIsProcessing(true);
     setProgress(0); rawProgress.set(0); setTimeLeft(null);
@@ -811,6 +815,7 @@ export default function App() {
             setIsDarkMode={setIsDarkMode}
             isProcessing={isProcessing}
             updater={updater}
+            ffmpegRuntime={ffmpegRuntime}
             appVersion={appVersion}
             onOpenReleaseNotes={() => setShowReleaseNotes(true)}
             stats={{ compressedSize: "0", originalSize: "0", totalFiles: fileQueue.length }}

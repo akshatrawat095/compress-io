@@ -11,13 +11,13 @@ const STUDIO_ARCH_HIGHLIGHTS = [
   },
   {
     icon: 'cpu',
-    title: 'Native ARM64 + Multi-Platform Engine',
-    desc: 'Native builds across Windows (x64 & ARM64), macOS Apple Silicon, and Linux (x64 & ARM64) with NVIDIA NVENC & ARM64 NEON support.',
+    title: 'Self-Contained AppImage & Multi-Arch ARM64',
+    desc: 'Linux AppImage packages verified FFmpeg offline with zsync delta updates alongside native Windows (x64 & ARM64), macOS, and Linux builds.',
   },
   {
     icon: 'zap',
-    title: 'Decoupled SHA-256 FFmpeg Cache',
-    desc: 'FFmpeg downloads once into a permanent SHA-256-verified cache — cutting installers and updates by ~87%.',
+    title: 'Offline-Ready Verified Engine Cache',
+    desc: 'Downloads SHA-256-verified FFmpeg once on lightweight builds without locking startup when offline, keeping updates ~87% smaller.',
   },
   {
     icon: 'sparkles',
@@ -27,6 +27,14 @@ const STUDIO_ARCH_HIGHLIGHTS = [
 ];
 
 export const RELEASE_NOTES_BY_VERSION = {
+  '0.1.63': {
+    badge: 'Release v0.1.63',
+    headlineTop: 'Offline Ready.',
+    headlineAccent: 'Everywhere You Build.',
+    subtitle:
+      'Self-contained offline Linux AppImage with zsync updates, graceful offline startup, and native multi-arch performance.',
+    highlights: STUDIO_ARCH_HIGHLIGHTS,
+  },
   '0.1.62': {
     badge: 'Release v0.1.62',
     headlineTop: 'Next-Gen',
@@ -53,7 +61,7 @@ export const RELEASE_NOTES_BY_VERSION = {
   },
 };
 
-const LATEST_DEFINED_VERSION = '0.1.62';
+const LATEST_DEFINED_VERSION = '0.1.63';
 
 /**
  * Returns release notes metadata for the requested version, falling back cleanly

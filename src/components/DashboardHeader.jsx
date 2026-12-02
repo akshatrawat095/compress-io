@@ -9,10 +9,14 @@ const DashboardHeader = React.memo(({
   setIsDarkMode, 
   isProcessing,
   updater,
+  ffmpegRuntime,
   appVersion,
   onOpenReleaseNotes
 }) => {
   const showUpdaterPill = updater?.updateInfo && updater.status !== 'idle';
+  const showSetupEnginePill = Boolean(
+    ffmpegRuntime && !ffmpegRuntime.isReady && ffmpegRuntime.status !== 'checking',
+  );
   return (
     <header className="w-full flex flex-col gap-6">
       <div className="w-full flex justify-between items-center px-1">
@@ -40,6 +44,27 @@ const DashboardHeader = React.memo(({
          </div>
          
          <div className="flex items-center gap-2">
+            {showSetupEnginePill && (
+              <motion.button
+                type="button"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.96 }}
+                onClick={ffmpegRuntime.openSetup}
+                title="Download verified FFmpeg runtime"
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border text-[9px] font-black uppercase tracking-widest transition-all cursor-pointer ${
+                  isDarkMode
+                    ? 'bg-white/5 border-white/15 text-studio-lichen hover:bg-white/10'
+                    : 'bg-[#F5F1E6] border-[#DFD8C5] text-studio-forest hover:bg-[#EDE6D4]'
+                }`}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#C28D38]" />
+                {ffmpegRuntime.status === 'setting_up'
+                  ? `Engine ${Math.round(ffmpegRuntime.progress)}%`
+                  : 'Setup Engine'}
+              </motion.button>
+            )}
             {showUpdaterPill && (
               <motion.button
                 initial={{ opacity: 0, scale: 0.9 }}

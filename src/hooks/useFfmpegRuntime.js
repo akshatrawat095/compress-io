@@ -3,20 +3,25 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 
 /**
- * Checks whether the verified FFmpeg runtime is cached locally and automatically
- * bootstraps the one-time SHA-256-verified download when missing.
+ * Checks whether a verified or bundled FFmpeg runtime is available locally and
+ * bootstraps the one-time SHA-256-verified download without locking the UI if
+ * launched offline.
  */
 export function useFfmpegRuntime() {
-  const [status, setStatus] = useState('checking'); // 'checking' | 'setting_up' | 'ready' | 'error'
+  const [status, setStatus] = useState('checking'); // 'checking' | 'setting_up' | 'needs_setup' | 'ready' | 'error'
   const [stage, setStage] = useState('checking');
   const [progress, setProgress] = useState(0);
   const [downloadedBytes, setDownloadedBytes] = useState(0);
   const [totalBytes, setTotalBytes] = useState(0);
   const [errorMsg, setErrorMsg] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const isInstallingRef = useRef(false);
 
-  const installRuntime = useCallback(async () => {
-    if (isInstallingRef.current) return;
+  const installRuntime = useCallback(async ({ silentOnFailure = false } = {}) => {
+    if (isInstallingRef.current) {
+      setIsModalOpen(true);
+      return;
+    }
     isInstallingRef.current = true;
     setStatus('setting_up');
     setStage('downloading');
@@ -24,16 +29,27 @@ export function useFfmpegRuntime() {
     setDownloadedBytes(0);
     setTotalBytes(0);
     setErrorMsg('');
+    setIsModalOpen(true);
 
     try {
       await invoke('ensure_ffmpeg_runtime');
       setProgress(100);
       setStage('ready');
       setStatus('ready');
+      setIsModalOpen(false);
     } catch (err) {
-      console.error('FFmpeg runtime setup failed:', err);
-      setErrorMsg(String(err));
-      setStatus('error');
+      const msg = String(err);
+      setErrorMsg(msg);
+      if (silentOnFailure) {
+        // Offline or sandboxed first run: return smoothly to the dashboard
+        // instead of trapping the user behind a startup error modal.
+        setStatus('needs_setup');
+        setIsModalOpen(false);
+      } else {
+        console.error('FFmpeg runtime setup failed:', err);
+        setStatus('error');
+        setIsModalOpen(true);
+      }
     } finally {
       isInstallingRef.current = false;
     }
@@ -60,13 +76,15 @@ export function useFfmpegRuntime() {
           setStage('ready');
           setProgress(100);
           setStatus('ready');
+          setIsModalOpen(false);
         } else {
-          await installRuntime();
+          await installRuntime({ silentOnFailure: true });
         }
       } catch (err) {
         if (cancelled) return;
         setErrorMsg(String(err));
-        setStatus('error');
+        setStatus('needs_setup');
+        setIsModalOpen(false);
       }
     };
 
@@ -78,6 +96,16 @@ export function useFfmpegRuntime() {
     };
   }, [installRuntime]);
 
+  const openSetup = useCallback(() => {
+    installRuntime({ silentOnFailure: false });
+  }, [installRuntime]);
+
+  const closeModal = useCallback(() => {
+    if (status !== 'setting_up') {
+      setIsModalOpen(false);
+    }
+  }, [status]);
+
   return {
     status,
     stage,
@@ -85,7 +113,10 @@ export function useFfmpegRuntime() {
     downloadedBytes,
     totalBytes,
     errorMsg,
+    isModalOpen,
     isReady: status === 'ready',
-    retry: installRuntime,
+    retry: openSetup,
+    openSetup,
+    closeModal,
   };
 }
