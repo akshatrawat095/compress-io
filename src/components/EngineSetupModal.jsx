@@ -8,7 +8,7 @@ function formatMiB(bytes) {
 }
 
 export default function EngineSetupModal({ isDarkMode, runtime }) {
-  const shouldShow = runtime && (runtime.status === 'setting_up' || runtime.status === 'error');
+  const shouldShow = Boolean(runtime?.isModalOpen);
   const stageLabel =
     runtime?.stage === 'verifying'
       ? 'VERIFYING SHA-256 CHECKSUM...'
@@ -24,6 +24,7 @@ export default function EngineSetupModal({ isDarkMode, runtime }) {
           animate={{ opacity: 1, backdropFilter: 'blur(20px)' }}
           exit={{ opacity: 0, backdropFilter: 'blur(0px)' }}
           transition={{ duration: 0.35 }}
+          onClick={runtime.status !== 'setting_up' ? runtime.closeModal : undefined}
           className={`fixed inset-0 z-[55000] flex items-center justify-center p-4 ${
             isDarkMode ? 'bg-[#0E130F]/88' : 'bg-[#1D241C]/45'
           }`}
@@ -33,6 +34,7 @@ export default function EngineSetupModal({ isDarkMode, runtime }) {
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: -10, opacity: 0, scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+            onClick={(e) => e.stopPropagation()}
             className={`relative max-w-md w-full p-6 rounded-[2rem] flex flex-col items-center text-center shadow-2xl border overflow-hidden ${
               isDarkMode
                 ? 'bg-studio-obsidian/95 border-[#8AA282]/20 shadow-[0_0_80px_rgba(138,162,130,0.14)]'
@@ -75,14 +77,26 @@ export default function EngineSetupModal({ isDarkMode, runtime }) {
                 <div className={`p-3 rounded-xl text-[11px] font-medium border text-left break-words ${
                   isDarkMode ? 'bg-[#B85442]/12 border-[#B85442]/30 text-[#F2B8AD]' : 'bg-[#FDF1EE] border-[#E7BFB6] text-[#8F3728]'
                 }`}>
-                  {runtime.errorMsg || 'Network error while downloading the FFmpeg engine.'}
+                  {runtime.errorMsg || 'Connect to the internet once to download and verify the FFmpeg runtime.'}
                 </div>
-                <button
-                  onClick={runtime.retry}
-                  className="w-full py-3 rounded-xl font-black text-xs uppercase tracking-widest bg-studio-forest hover:bg-studio-olive text-[#FAF9F5] shadow-[0_6px_18px_rgba(66,79,60,0.28)] transition-all"
-                >
-                  Retry Engine Setup
-                </button>
+                <div className="flex gap-2.5 w-full">
+                  <button
+                    type="button"
+                    onClick={runtime.closeModal}
+                    className={`flex-1 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all cursor-pointer ${
+                      isDarkMode ? 'bg-white/5 hover:bg-white/10 text-[#F2F0EB]' : 'bg-[#EAE7DF] hover:bg-[#DFDCD2] text-[#394135]'
+                    }`}
+                  >
+                    Later
+                  </button>
+                  <button
+                    type="button"
+                    onClick={runtime.retry}
+                    className="flex-[2] py-3 rounded-xl font-black text-xs uppercase tracking-widest bg-studio-forest hover:bg-studio-olive text-[#FAF9F5] shadow-[0_6px_18px_rgba(66,79,60,0.28)] transition-all cursor-pointer"
+                  >
+                    Retry Engine Setup
+                  </button>
+                </div>
               </div>
             )}
           </motion.div>

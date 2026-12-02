@@ -1,10 +1,13 @@
-import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, readdirSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-
-function run(cmd, args, env = process.env) {
-  execFileSync(cmd, args, { stdio: 'inherit', env });
-}
+import {
+  forwardNonBuildSubcommand,
+  hasTauriSigningKey,
+  readTauriConfig,
+  runCommand,
+  signUpdaterArtifact,
+  TAURI_CLI_BIN,
+} from './tauri-build-helpers.mjs';
 
 function parseTargetTriple(args) {
   for (let i = 0; i < args.length; i++) {
@@ -30,18 +33,13 @@ function detectWindowsArch(targetTriple) {
 }
 
 const cliArgs = process.argv.slice(2);
-const tauriBin = resolve('node_modules/@tauri-apps/cli/tauri.js');
-
-if (cliArgs[0] !== 'build') {
-  run(process.execPath, [tauriBin, ...cliArgs]);
+if (forwardNonBuildSubcommand(cliArgs)) {
   process.exit(0);
 }
 
 const forwarded = cliArgs.slice(1);
 const hasBundlesFlag = forwarded.some((a) => a === '-b' || a === '--bundles');
-const hasSigningKey = Boolean(
-  process.env.TAURI_SIGNING_PRIVATE_KEY || process.env.TAURI_SIGNING_PRIVATE_KEY_PATH,
-);
+const hasSigningKey = hasTauriSigningKey();
 const targetTriple = parseTargetTriple(forwarded);
 
 const tauriBuildArgs = ['build'];
@@ -54,7 +52,7 @@ if (!hasSigningKey) {
 tauriBuildArgs.push(...forwarded);
 
 console.log('==> [1/4] Building main Tauri Windows binary...');
-run(process.execPath, [tauriBin, ...tauriBuildArgs]);
+runCommand(process.execPath, [TAURI_CLI_BIN, ...tauriBuildArgs]);
 
 console.log('==> [2/4] Building custom Compress I/O Windows installer...');
 const installerCargoArgs = [
@@ -71,12 +69,12 @@ const targetRelDir = targetTriple
   : resolve('src-tauri/target/release');
 const payloadExe = join(targetRelDir, 'universal-compressor.exe');
 
-run('cargo', installerCargoArgs, {
+runCommand('cargo', installerCargoArgs, {
   ...process.env,
   COMPRESS_IO_PAYLOAD: payloadExe,
 });
 
-const conf = JSON.parse(readFileSync(resolve('src-tauri/tauri.conf.json'), 'utf8'));
+const conf = readTauriConfig();
 const productName = conf.productName || 'compress-io';
 const version = conf.version;
 const arch = detectWindowsArch(targetTriple);
@@ -102,7 +100,7 @@ copyFileSync(customInstaller, nsisSetup);
 
 if (hasSigningKey) {
   console.log('==> [4/4] Signing custom installer for Tauri updater (.sig)...');
-  run(process.execPath, [tauriBin, 'signer', 'sign', '--app-version', version, nsisSetup]);
+  signUpdaterArtifact(nsisSetup, version);
 } else {
   console.log('==> [4/4] Skipping .sig generation (no TAURI_SIGNING_PRIVATE_KEY in environment).');
 }

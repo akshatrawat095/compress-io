@@ -1,6 +1,6 @@
 {
   "productName": "compress-io",
-  "version": "0.1.62",
+  "version": "0.1.63",
   "identifier": "com.compress.io",
   "build": {
     "frontendDist": "../dist",
