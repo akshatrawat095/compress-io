@@ -4,6 +4,9 @@
 name = "compress-io-setup"
 version = "0.1.63"
 description = "Compress I/O Windows Custom Installer"
+authors = ["Akshat Rawat"]
+license-file = "../../LICENSE"
+publish = false
 edition = "2021"
 build = "build.rs"
 

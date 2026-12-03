@@ -154,7 +154,7 @@ flowchart LR
    - **Linux (`amd64` / `arm64`):** `.deb` or `.AppImage`
 3. Launch and drop your files in.
 
-> **Note for macOS users:** Because open-source builds are not notarized with an Apple Developer ID, Gatekeeper may warn on first launch. Open via **Right-Click -> Open** or run `xattr -cr /Applications/compress-io.app` once after dragging to `Applications`.
+> **Note for macOS users:** Because these public releases are not yet notarized with an Apple Developer ID, Gatekeeper may warn on first launch. Open via **Right-Click -> Open** or run `xattr -cr /Applications/compress-io.app` once after dragging to `Applications`.
 
 <br />
 
@@ -186,7 +186,7 @@ Windows Task Manager hides hardware video encoding under a separate graph. Open 
 <details>
 <summary><b>macOS says "compress-io is damaged and can't be opened."</b></summary>
 <br>
-That is Apple Gatekeeper quarantining unsigned open-source downloads — the bundle is intact (and verifiable via GitHub Sigstore attestations). Move it to <code>/Applications</code> and run:
+That is Apple Gatekeeper quarantining unsigned public downloads — the bundle is intact (and verifiable via GitHub Sigstore attestations). Move it to <code>/Applications</code> and run:
 <br><br>
 <code>xattr -cr /Applications/compress-io.app</code>
 </details>
@@ -199,9 +199,20 @@ That is Apple Gatekeeper quarantining unsigned open-source downloads — the bun
 
 <br />
 
-## 📬 Connect & Contribute
+## 📜 License & Usage Terms
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) for guidelines and responsible vulnerability disclosure.
+**Compress I/O is proprietary, closed-source software — it is NOT open source.**
+
+- **Copyright:** `Copyright (c) 2026 Akshat Rawat. All Rights Reserved.` See [LICENSE](LICENSE) for full terms.
+- **Source Code:** Viewing this repository on GitHub does **not** grant permission to copy, clone for use, modify, redistribute, bundle, sell, scrape for AI/ML training, or build derivative works from the codebase or assets without explicit written permission.
+- **Official Binaries:** Installers published under [Releases](https://github.com/akshatrawat095/compress-io/releases) are strictly licensed for **personal, non-commercial end-user use only** (redistribution, mirroring, reverse engineering, and commercial deployment are prohibited without prior written authorization).
+- **Third-Party Components:** Compress I/O runs separate third-party media binaries at runtime (such as FFmpeg, governed by GPL/LGPL), which remain licensed under their own respective upstream terms.
+
+<br />
+
+## 📬 Feedback & Security
+
+Bug reports, feature ideas, and private security reports are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) for guidelines and responsible vulnerability disclosure.
 
 <p align="center">
   <a href="https://x.com/AkshatRawat20"><img src="https://img.shields.io/badge/X_(Twitter)-000000?style=for-the-badge&logo=x&logoColor=white" /></a>
@@ -212,5 +223,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) for guidel
 ---
 
 <div align="center">
-  <p>Built by <b><a href="https://github.com/akshatrawat095">Akshat Rawat</a></b></p>
+  <p>Built by <b><a href="https://github.com/akshatrawat095">Akshat Rawat</a></b> · All Rights Reserved</p>
 </div>

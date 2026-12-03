@@ -2,6 +2,12 @@
   "name": "universal-compressor",
   "private": true,
   "license": "UNLICENSED",
+  "author": "Akshat Rawat",
+  "homepage": "https://github.com/akshatrawat095/compress-io",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/akshatrawat095/compress-io.git"
+  },
   "version": "0.1.63",
   "type": "module",
   "scripts": {

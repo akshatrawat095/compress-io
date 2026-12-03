@@ -60,3 +60,5 @@ Instead, report it privately using **GitHub Security Advisories**:
 ---
 
 Thank you for helping keep Compress I/O safe! 🛡️
+
+> **Proprietary Notice:** Compress I/O is proprietary, closed-source software governed by [LICENSE](LICENSE) (`Copyright (c) 2026 Akshat Rawat. All Rights Reserved.`). Reporting a vulnerability does not grant rights to the source code.
