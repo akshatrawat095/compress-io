@@ -17,7 +17,7 @@ Before opening an issue:
 
 When reporting a non-security bug, please include:
 - Your Operating System and architecture (Windows x64/ARM64, macOS Apple Silicon, Linux x64/ARM64).
-- Compress I/O version (shown in the top bar badge, e.g., `v0.1.63`).
+- Compress I/O version (shown in the top bar badge, e.g., `v0.1.64`).
 - Clear steps to reproduce and the error message shown in the UI.
 
 ---

@@ -1,6 +1,6 @@
 [package]
 name = "universal-compressor"
-version = "0.1.63"
+version = "0.1.64"
 description = "Compress I/O — Local-first, GPU-accelerated desktop media compressor"
 authors = ["Akshat Rawat"]
 license-file = "../LICENSE"

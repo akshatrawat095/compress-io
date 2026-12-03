@@ -26,7 +26,37 @@ const STUDIO_ARCH_HIGHLIGHTS = [
   },
 ];
 
+const CURRENT_RELEASE_HIGHLIGHTS = [
+  {
+    icon: 'license',
+    title: 'In-App License & Collaborator Attribution',
+    desc: 'Added a built-in About & License view with proprietary usage terms and official GitHub links — shaped by collaborator Ishmeet Singh Sodhi\'s in-app licensing idea.',
+    linkKey: 'ishmeet',
+    linkLabel: 'Ishmeet Singh Sodhi',
+    socialKey: 'ishmeetX',
+    socialLabel: '@IshmeetSingh_1',
+  },
+  {
+    icon: 'sparkles',
+    title: 'Smooth Transitions & Botanical UI Polish',
+    desc: 'Refined tab switching with spring-driven pill motion, theme-aware GitHub and License vector icons, and a clean centered dashboard footer.',
+  },
+  {
+    icon: 'zap',
+    title: 'Under-the-Hood Optimizations & Fixes',
+    desc: 'Tightened proprietary package metadata, refreshed documentation and release automation, and tuned general responsiveness and bug fixes.',
+  },
+];
+
 export const RELEASE_NOTES_BY_VERSION = {
+  '0.1.64': {
+    badge: 'Release v0.1.64',
+    headlineTop: 'Refined Studio.',
+    headlineAccent: 'Every Detail Tuned.',
+    subtitle:
+      'In-app proprietary licensing, collaborator attribution, fluid transitions, and core stability optimizations.',
+    highlights: CURRENT_RELEASE_HIGHLIGHTS,
+  },
   '0.1.63': {
     badge: 'Release v0.1.63',
     headlineTop: 'Offline Ready.',
@@ -61,7 +91,7 @@ export const RELEASE_NOTES_BY_VERSION = {
   },
 };
 
-const LATEST_DEFINED_VERSION = '0.1.63';
+const LATEST_DEFINED_VERSION = '0.1.64';
 
 /**
  * Returns release notes metadata for the requested version, falling back cleanly

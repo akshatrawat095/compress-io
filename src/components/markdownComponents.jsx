@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { openOfficialLink, resolveOfficialLinkKey } from '../utils/externalLinks';
 
 function stripNode({ ...props }) {
   delete props.node;
@@ -112,5 +113,27 @@ export function buildMarkdownComponents(isDarkMode, staggerVariants) {
         {...stripNode(raw)}
       />
     ),
+    a: (raw) => {
+      const { href, children, ...rest } = stripNode(raw);
+      const officialKey = resolveOfficialLinkKey(href);
+      if (officialKey) {
+        return (
+          <button
+            type="button"
+            onClick={() => openOfficialLink(officialKey)}
+            className={`inline font-bold underline decoration-dotted underline-offset-2 cursor-pointer ${
+              isDarkMode ? 'text-studio-moss hover:text-[#F2F0EB]' : 'text-studio-forest hover:text-[#232921]'
+            }`}
+          >
+            {children}
+          </button>
+        );
+      }
+      return (
+        <span className="font-semibold underline decoration-dotted" {...rest}>
+          {children}
+        </span>
+      );
+    },
   };
 }
