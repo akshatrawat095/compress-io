@@ -1,92 +1,35 @@
-# Contributing to Compress I/O
+# Contributing & Feedback Policy — Compress I/O
 
-Thank you for your interest in contributing to **Compress I/O**! We welcome bug reports, feature suggestions, and code contributions.
+> [!IMPORTANT]
+> **Proprietary & Closed-Source Software:** **Compress I/O** is **NOT open source**.
+> All source code, designs, scripts, assets, and documentation in this repository are protected under [LICENSE](LICENSE) (`Copyright (c) 2026 Akshat Rawat. All Rights Reserved.`).
+> Viewing or forking this repository on GitHub does **not** grant permission to clone for use, build, modify, copy, or redistribute the codebase without explicit prior written permission from Akshat Rawat.
 
----
-
-## 📋 Code of Conduct & Philosophy
-
-Compress I/O is built on three core pillars:
-1. **100% Offline & Private:** No user data or media may ever leave the user's local machine.
-2. **Hardware Accelerated:** Performance-first architecture leveraging native GPU encoders.
-3. **Defense in Depth:** Robust input sanitization, least-privilege permissions, and hardened build pipelines.
+Thank you for using **Compress I/O**! While the codebase itself is closed-source and restricted, feedback from end-users helps improve official releases.
 
 ---
 
 ## 🐛 Reporting Bugs
 
-Before submitting a bug report:
-1. Check the [open issues](https://github.com/akshatrawat095/compress-io/issues) to see if the issue has already been reported.
-2. If it is a **security vulnerability**, please follow our [Security Policy](SECURITY.md) and report it privately via [GitHub Security Advisories](https://github.com/akshatrawat095/compress-io/security/advisories/new) rather than opening a public issue.
+Before opening an issue:
+1. Check [existing issues](https://github.com/akshatrawat095/compress-io/issues) to avoid duplicates.
+2. If you found a **security vulnerability**, **do not** open a public issue — follow [SECURITY.md](SECURITY.md) and submit a private report via [GitHub Security Advisories](https://github.com/akshatrawat095/compress-io/security/advisories/new).
 
-When filing a bug report:
-- Use the issue template provided on GitHub.
-- Specify your Operating System (Windows, macOS, Linux).
-- Include steps to reproduce the problem and expected vs. actual behavior.
-- Attach error logs or screenshots if relevant.
-
----
-
-## 💡 Suggesting Enhancements
-
-Feature requests and workflow improvements are warmly welcomed!
-- Open an issue in the [GitHub Issue Tracker](https://github.com/akshatrawat095/compress-io/issues).
-- Describe the feature clearly and why it would benefit users.
+When reporting a non-security bug, please include:
+- Your Operating System and architecture (Windows x64/ARM64, macOS Apple Silicon, Linux x64/ARM64).
+- Compress I/O version (shown in the top bar badge, e.g., `v0.1.63`).
+- Clear steps to reproduce and the error message shown in the UI.
 
 ---
 
-## 🛠️ Development Setup & Building
+## 💡 Feature Suggestions
 
-Compress I/O is a desktop application built with **Tauri (v2)**, **Rust**, and **React (Vite)**.
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) (v20 or newer)
-- [Rust & Cargo](https://rustup.rs/) (latest stable)
-- OS-specific build dependencies for Tauri (see [Tauri Prerequisites Guide](https://v2.tauri.app/start/prerequisites/))
-
-### Installation
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/akshatrawat095/compress-io.git
-   cd compress-io
-   ```
-2. Install frontend dependencies:
-   ```bash
-   npm install
-   ```
-3. Run the development server with hot reload:
-   ```bash
-   npm run tauri dev
-   ```
+Feature ideas and UX feedback for official builds are welcome in the [GitHub Issue Tracker](https://github.com/akshatrawat095/compress-io/issues).
 
 ---
 
-## 🧪 Testing & Verification
+## 🔒 Source Code & Pull Requests
 
-Before submitting a pull request, verify that all automated tests and audits pass:
-
-```bash
-# Frontend build check
-npm run build
-
-# Rust backend tests & linting
-cd src-tauri
-cargo test
-cargo check
-cargo clippy --all-targets -- -D warnings
-```
-
----
-
-## 🔄 Submitting Pull Requests
-
-1. Fork the repository and create your feature branch:
-   ```bash
-   git checkout -b feature/my-new-feature
-   ```
-2. Commit your changes following conventional commit syntax (`feat:`, `fix:`, `docs:`, `chore:`).
-3. Ensure all tests and lint checks pass locally.
-4. Push to your fork and submit a Pull Request against the `main` branch.
-5. All pull requests are automatically validated by GitHub Actions CI and CodeQL security analysis.
+- **No Unauthorized Cloning / Reuse:** Copying, modifying, building for distribution, or reusing source files without written authorization is prohibited by [LICENSE](LICENSE).
+- **Authorized Collaborators Only:** Direct repository access and code pull requests against `main` are restricted to authorized maintainers and invited collaborators (reviewed via `.github/CODEOWNERS` and repository rulesets). Unsolicited third-party pull requests are not accepted without prior written approval.
+- **No Implied Rights:** Submitting an issue, suggestion, screenshot, or authorized contribution transfers no ownership to third parties and does not grant open-source rights; everything in Compress I/O remains governed exclusively by [LICENSE](LICENSE).

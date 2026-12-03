@@ -72,6 +72,7 @@ fn main() {
         res.set("ProductName", "Compress I/O Setup");
         res.set("FileDescription", "Compress I/O Windows Installer");
         res.set("CompanyName", "Akshat Rawat");
+        res.set("LegalCopyright", "Copyright (c) 2026 Akshat Rawat. All Rights Reserved.");
         res.set("FileVersion", &version);
         res.set("ProductVersion", &version);
         res.set_manifest(

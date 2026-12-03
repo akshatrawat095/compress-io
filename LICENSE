@@ -2,9 +2,54 @@ Copyright (c) 2026 Akshat Rawat. All Rights Reserved.
 
 PROPRIETARY & CLOSED SOURCE LICENSE
 
-1. This repository, codebase, and all its associated assets, files, designs, and documentation are strictly proprietary and closed source.
-2. You are expressly forbidden from copying, cloning, downloading, modifying, distributing, or using this codebase (in part or in whole) for any purpose, personal or commercial, without explicit, written permission from the copyright holder (Akshat Rawat).
-3. Viewing this repository does not grant you any license, right, or permission to use the software source code. 
-4. The compiled binaries provided in the "Releases" section are for personal, non-commercial end-user use only and may not be reverse-engineered, decompiled, or redistributed.
+Notice: Public visibility of this repository on GitHub or automated indexing by
+third-party directories, catalogs, package managers, or search engines does NOT
+make this software open source and does NOT grant any implied license.
 
-Unauthorized copying, adaptation, or distribution of this software is strictly prohibited and protected by international copyright laws.
+1. Ownership & Scope
+This repository, source code, build scripts, assets, UI/UX designs, branding, and
+documentation ("the Software") are the exclusive proprietary intellectual property of
+Akshat Rawat ("the Copyright Holder"). All rights not expressly granted are reserved.
+
+2. Source Code Restrictions
+You are expressly forbidden from copying, downloading, cloning for use, modifying,
+republishing, mirroring, distributing, selling, sublicensing, creating derivative works
+from, or using this codebase (in part or in whole) for any purpose — personal, academic,
+or commercial — without explicit, prior written permission from the Copyright Holder.
+Viewing this repository does not grant any license, right, or permission to use, reuse,
+or exploit the Software source code or assets.
+
+3. Compiled Binary Usage (Personal Non-Commercial End-Users Only)
+Official compiled installers and executables published in the repository's "Releases"
+section may be downloaded and executed strictly by individual end-users for personal,
+non-commercial use only. You may NOT sell, commercially deploy, bundle, re-host, mirror,
+reverse-engineer, decompile, disassemble, or redistribute official or modified binaries
+without explicit, prior written permission from the Copyright Holder.
+
+4. Automated Scraping & AI/ML Model Training Prohibited
+You may not scrape, extract, index for redistribution, or use the source code, UI assets,
+or documentation of this Software to train, fine-tune, or evaluate artificial intelligence
+or machine learning models, or to build competing products, without explicit prior written
+authorization from the Copyright Holder.
+
+5. Feedback & Contributions
+Submitting bug reports, feature suggestions, or unsolicited pull requests does not grant
+you any ownership, license, or rights in the Software. Any approved contribution is
+exclusively governed by this Proprietary License unless otherwise agreed in writing.
+
+6. Third-Party Components
+Compress I/O interacts at runtime with separate third-party tools (such as FFmpeg,
+governed by GPL/LGPL) and software dependencies governed by their respective third-party
+licenses. Nothing in this Proprietary License restricts rights granted to you by those
+upstream licenses for those separate third-party components alone.
+
+7. Disclaimer of Warranty & Limitation of Liability
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY
+CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM THE USE OF OR INABILITY TO USE THE
+SOFTWARE.
+
+Unauthorized copying, adaptation, redistribution, or commercial exploitation of this
+Software is strictly prohibited and protected by applicable international copyright laws.
+For licensing inquiries, contact: Akshat Rawat (https://github.com/akshatrawat095)

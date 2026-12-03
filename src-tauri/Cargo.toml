@@ -1,8 +1,12 @@
 [package]
 name = "universal-compressor"
 version = "0.1.63"
-description = "A Tauri App"
-authors = ["you"]
+description = "Compress I/O — Local-first, GPU-accelerated desktop media compressor"
+authors = ["Akshat Rawat"]
+license-file = "../LICENSE"
+publish = false
+homepage = "https://github.com/akshatrawat095/compress-io"
+repository = "https://github.com/akshatrawat095/compress-io"
 edition = "2021"
 
 # 👇 NEW FEATURES SECTION 👇
