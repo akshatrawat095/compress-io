@@ -210,18 +210,31 @@ That is Apple Gatekeeper quarantining unsigned public downloads — the bundle i
 
 <br />
 
-## 📬 Feedback & Security
+## 📬 Feedback, Security & Team
 
 Bug reports, feature ideas, and private security reports are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) for guidelines and responsible vulnerability disclosure.
 
-<p align="center">
-  <a href="https://x.com/AkshatRawat20"><img src="https://img.shields.io/badge/X_(Twitter)-000000?style=for-the-badge&logo=x&logoColor=white" /></a>
-  <a href="https://instagram.com/error_on_first_tri3"><img src="https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white" /></a>
-  <a href="https://x.com/IshmeetSingh_1"><img src="https://img.shields.io/badge/X_(Twitter)-000000?style=for-the-badge&logo=x&logoColor=white" /></a>
-</p>
+<div align="center">
+
+  <p><b>Akshat Rawat</b> · Author</p>
+  <p>
+    <a href="https://github.com/akshatrawat095"><img alt="Akshat Rawat on GitHub" src="https://img.shields.io/badge/GitHub-akshatrawat095-424F3C?style=for-the-badge&logo=github&labelColor=0E130F" /></a>
+    <a href="https://x.com/AkshatRawat20"><img alt="Akshat Rawat on X" src="https://img.shields.io/badge/X-@AkshatRawat20-000000?style=for-the-badge&logo=x&logoColor=white&labelColor=0E130F" /></a>
+    <a href="https://instagram.com/error_on_first_tri3"><img alt="Akshat Rawat on Instagram" src="https://img.shields.io/badge/Instagram-@error__on__first__tri3-E4405F?style=for-the-badge&logo=instagram&logoColor=white&labelColor=0E130F" /></a>
+  </p>
+
+  <br />
+
+  <p><b>Ishmeet Singh Sodhi</b> · Collaborator</p>
+  <p>
+    <a href="https://github.com/ISHMEETSINGHSODHI"><img alt="Ishmeet Singh Sodhi on GitHub" src="https://img.shields.io/badge/GitHub-ISHMEETSINGHSODHI-424F3C?style=for-the-badge&logo=github&labelColor=0E130F" /></a>
+    <a href="https://x.com/IshmeetSingh_1"><img alt="Ishmeet Singh Sodhi on X" src="https://img.shields.io/badge/X-@IshmeetSingh__1-000000?style=for-the-badge&logo=x&logoColor=white&labelColor=0E130F" /></a>
+  </p>
+
+</div>
 
 ---
 
 <div align="center">
-  <p>Built by <b><a href="https://github.com/akshatrawat095">Akshat Rawat</a></b> · All Rights Reserved</p>
+  <p>Built by <b><a href="https://github.com/akshatrawat095">Akshat Rawat</a></b> in collaboration with <b><a href="https://github.com/ISHMEETSINGHSODHI">Ishmeet Singh Sodhi</a></b> · All Rights Reserved</p>
 </div>
