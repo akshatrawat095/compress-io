@@ -11,7 +11,6 @@ import {
   renameSync,
   rmSync,
   unlinkSync,
-  writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
@@ -39,13 +38,34 @@ const APPIMAGETOOL_1_9_1 = {
   },
 };
 
+const PINNED_LINUX_FFMPEG = {
+  'x86_64-unknown-linux-gnu': {
+    url: 'https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-26-12-56/ffmpeg-N-129308-g17de9f8597-linux64-gpl.tar.xz',
+    archiveSha256: '1626509a8649d8d392ecddd9969c087e9f50df7a75f8164b5b0b4eee55a59428',
+  },
+  'aarch64-unknown-linux-gnu': {
+    url: 'https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-26-12-56/ffmpeg-N-129308-g17de9f8597-linuxarm64-gpl.tar.xz',
+    archiveSha256: 'f496fe46d273feee1c9bee100d329256a972a099734f843f86e2b030761103f5',
+  },
+};
+
 export function parseLinuxRuntimeSpec(targetTriple) {
+  const pinned = PINNED_LINUX_FFMPEG[targetTriple];
+  if (!pinned) {
+    throw new Error(`Unsupported Linux target triple '${targetTriple}'`);
+  }
+  // Cross-check the hardcoded spec against ffmpeg_runtime.rs without flowing file data into fetch/curl.
   const src = readFileSync(resolve('src-tauri/src/ffmpeg_runtime.rs'), 'utf8');
   const specBlockRe =
     /url:\s*"([^"]+)",[\s\S]*?archive_sha256:\s*"([0-9a-f]{64})",[\s\S]*?target_triple:\s*"([^"]+)"/g;
   for (const match of src.matchAll(specBlockRe)) {
     if (match[3] === targetTriple) {
-      return { url: match[1], archiveSha256: match[2], targetTriple: match[3] };
+      if (match[1] !== pinned.url || match[2] !== pinned.archiveSha256) {
+        throw new Error(
+          `Pinned FFmpeg spec mismatch between build-linux-custom.mjs and ffmpeg_runtime.rs for '${targetTriple}'`,
+        );
+      }
+      return pinned;
     }
   }
   throw new Error(`Could not find pinned FFmpeg runtime spec for '${targetTriple}' in ffmpeg_runtime.rs`);
@@ -64,20 +84,18 @@ function findFileNamedRecursive(dir, name) {
   return null;
 }
 
-async function downloadAndVerifySha256(url, destPath, expectedSha256) {
-  const res = await fetch(url, { redirect: 'follow' });
-  if (!res.ok) {
-    throw new Error(`Download failed (${res.status}) for ${url}`);
-  }
-  const bytes = Buffer.from(await res.arrayBuffer());
-  const actualSha = createHash('sha256').update(bytes).digest('hex');
+function downloadAndVerifySha256(url, destPath, expectedSha256) {
+  execFileSync('curl', ['-fsSL', '--proto', '=https', '--tlsv1.2', '-o', destPath, url], {
+    stdio: 'inherit',
+  });
+  const actualSha = createHash('sha256').update(readFileSync(destPath)).digest('hex');
   if (actualSha !== expectedSha256) {
+    rmSync(destPath, { force: true });
     throw new Error(`SHA-256 mismatch for ${url}: expected ${expectedSha256}, got ${actualSha}`);
   }
-  writeFileSync(destPath, bytes);
 }
 
-async function stageLinuxFfmpegBinary(targetTriple) {
+function stageLinuxFfmpegBinary(targetTriple) {
   const spec = parseLinuxRuntimeSpec(targetTriple);
   const workDir = mkdtempSync(join(tmpdir(), 'compress-io-ffmpeg-'));
   try {
@@ -86,7 +104,7 @@ async function stageLinuxFfmpegBinary(targetTriple) {
     mkdirSync(extractDir, { recursive: true });
 
     console.log(`==> Downloading & verifying FFmpeg (${targetTriple})...`);
-    await downloadAndVerifySha256(spec.url, archivePath, spec.archiveSha256);
+    downloadAndVerifySha256(spec.url, archivePath, spec.archiveSha256);
 
     execFileSync('tar', ['-xf', archivePath, '-C', extractDir], { stdio: 'inherit' });
     const extractedBin = findFileNamedRecursive(extractDir, 'ffmpeg');
@@ -116,7 +134,7 @@ function readEmbeddedUpdateInfo(appImagePath) {
   }
 }
 
-async function resolveAppImageTool(appimageArch, workDir) {
+function resolveAppImageTool(appimageArch, workDir) {
   const cacheDir = join(process.env.HOME || '', '.cache/tauri');
   if (existsSync(cacheDir)) {
     const cached = findFileNamedRecursive(cacheDir, `appimagetool-${appimageArch}.AppImage`);
@@ -128,7 +146,7 @@ async function resolveAppImageTool(appimageArch, workDir) {
   }
   const toolPath = join(workDir, `appimagetool-${appimageArch}.AppImage`);
   console.log(`==> Downloading & verifying pinned appimagetool 1.9.1 (${appimageArch})...`);
-  await downloadAndVerifySha256(toolSpec.url, toolPath, toolSpec.sha256);
+  downloadAndVerifySha256(toolSpec.url, toolPath, toolSpec.sha256);
   chmodSync(toolPath, 0o755);
   return toolPath;
 }
@@ -139,7 +157,7 @@ function findFirstMatch(dir, predicate) {
   return entry ? join(dir, entry.name) : null;
 }
 
-async function ensureAppImageUpdateAndZsync({ appimageDir, appimageArch, version, hasSigningKey }) {
+function ensureAppImageUpdateAndZsync({ appimageDir, appimageArch, version, hasSigningKey }) {
   const appImagePath = findFirstMatch(
     appimageDir,
     (e) => e.isFile() && e.name.endsWith('.AppImage') && !e.name.startsWith('appimagetool'),
@@ -166,7 +184,7 @@ async function ensureAppImageUpdateAndZsync({ appimageDir, appimageArch, version
     }
     const toolWorkDir = mkdtempSync(join(tmpdir(), 'compress-io-appimagetool-'));
     try {
-      const appimagetool = await resolveAppImageTool(appimageArch, toolWorkDir);
+      const appimagetool = resolveAppImageTool(appimageArch, toolWorkDir);
       console.log(`==> Embedding gh-releases-zsync metadata into ${fileName}...`);
       runCommand(
         appimagetool,
@@ -202,7 +220,7 @@ async function ensureAppImageUpdateAndZsync({ appimageDir, appimageArch, version
   }
 }
 
-async function main() {
+function main() {
   const cliArgs = process.argv.slice(2);
   if (cliArgs.length === 0 || forwardNonBuildSubcommand(cliArgs)) {
     return;
@@ -230,7 +248,7 @@ async function main() {
   let stagedFfmpeg = null;
   try {
     console.log('==> [2/4] Staging verified static FFmpeg sidecar for self-contained AppImage...');
-    stagedFfmpeg = await stageLinuxFfmpegBinary(targetTriple);
+    stagedFfmpeg = stageLinuxFfmpegBinary(targetTriple);
 
     console.log('==> [3/4] Building self-contained Linux .AppImage...');
     const appImageConfig = {
@@ -253,7 +271,7 @@ async function main() {
   }
 
   console.log('==> [4/4] Verifying embedded zsync update info & .zsync asset...');
-  await ensureAppImageUpdateAndZsync({
+  ensureAppImageUpdateAndZsync({
     appimageDir: resolve('src-tauri/target/release/bundle/appimage'),
     appimageArch,
     version,
@@ -262,8 +280,10 @@ async function main() {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
-  main().catch((err) => {
+  try {
+    main();
+  } catch (err) {
     console.error(err);
     process.exit(1);
-  });
+  }
 }
