@@ -17,8 +17,9 @@ import ErrorToast from "./components/ErrorToast";
 import NumberFlow from "@number-flow/react";
 import { useUpdater } from "./hooks/useUpdater";
 import { useFfmpegRuntime } from "./hooks/useFfmpegRuntime";
+import { openOfficialLink } from "./utils/externalLinks";
 
-const FALLBACK_APP_VERSION = typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "0.1.63";
+const FALLBACK_APP_VERSION = typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "0.1.64";
 
 export default function App() {
   const [showIntro, setShowIntro] = useState(true);
@@ -28,8 +29,14 @@ export default function App() {
   const ffmpegRuntime = useFfmpegRuntime();
   const [appVersion, setAppVersion] = useState(FALLBACK_APP_VERSION);
   const [showReleaseNotes, setShowReleaseNotes] = useState(false);
+  const [releaseModalTab, setReleaseModalTab] = useState("notes");
   const [releaseMarkdown, setReleaseMarkdown] = useState("");
   const releaseNotesCheckedVersionRef = useRef(null);
+
+  const openInfoModal = useCallback((tab = "notes") => {
+    setReleaseModalTab(tab);
+    setShowReleaseNotes(true);
+  }, []);
   
   const [fileQueue, setFileQueue] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(null);
@@ -109,12 +116,12 @@ export default function App() {
 
       const lastSeen = localStorage.getItem("compress_io_last_seen_version");
       if (lastSeen !== appVersion) {
-        setShowReleaseNotes(true);
+        openInfoModal("notes");
       }
     } catch {
       // Ignore storage access failures cleanly
     }
-  }, [appVersion, showIntro, ffmpegRuntime.isReady, updater.isModalOpen]);
+  }, [appVersion, showIntro, ffmpegRuntime.isReady, updater.isModalOpen, openInfoModal]);
 
   const dismissReleaseNotes = useCallback(() => {
     try {
@@ -817,7 +824,7 @@ export default function App() {
             updater={updater}
             ffmpegRuntime={ffmpegRuntime}
             appVersion={appVersion}
-            onOpenReleaseNotes={() => setShowReleaseNotes(true)}
+            onOpenReleaseNotes={() => openInfoModal("notes")}
             stats={{ compressedSize: "0", originalSize: "0", totalFiles: fileQueue.length }}
           />
         </motion.div>
@@ -940,6 +947,54 @@ export default function App() {
              setTargetFormat={setTargetFormat}
           />
         </motion.section>
+
+        <footer
+          className={`flex-none pt-1.5 mt-1 border-t flex items-center justify-center gap-2 px-1 text-[9px] font-semibold tracking-wide ${
+            isDarkMode ? "border-white/10 text-[#9DA498]" : "border-[#E2DFD5] text-[#666B54]"
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => openInfoModal("about")}
+            className={`truncate transition-colors cursor-pointer ${
+              isDarkMode ? "hover:text-[#F2F0EB]" : "hover:text-[#232921]"
+            }`}
+          >
+            &copy; 2026 Akshat Rawat &middot; Proprietary
+          </button>
+
+          <span className="opacity-35 flex-none" aria-hidden="true">&middot;</span>
+
+          <div className="flex items-center gap-1.5 flex-none">
+            <button
+              type="button"
+              onClick={() => openInfoModal("about")}
+              className={`inline-flex items-center gap-1 font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                isDarkMode
+                  ? "text-[#BFC6BA] hover:text-studio-moss"
+                  : "text-[#555C50] hover:text-studio-forest"
+              }`}
+            >
+              <Icon name="license" className="w-3 h-3" />
+              <span>License</span>
+            </button>
+            <span className="opacity-35" aria-hidden="true">|</span>
+            <button
+              type="button"
+              onClick={() => openOfficialLink("repo")}
+              aria-label="Open Compress I/O on GitHub"
+              title="Open on GitHub"
+              className={`inline-flex items-center gap-1 font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                isDarkMode
+                  ? "text-[#BFC6BA] hover:text-studio-moss"
+                  : "text-[#555C50] hover:text-studio-forest"
+              }`}
+            >
+              <Icon name="github" className="w-3 h-3" />
+              <span>GitHub</span>
+            </button>
+          </div>
+        </footer>
       </motion.main>
 
       <AnimatePresence>
@@ -1195,6 +1250,7 @@ export default function App() {
         isOpen={showReleaseNotes}
         version={appVersion}
         markdownBody={releaseMarkdown}
+        initialTab={releaseModalTab}
         onDismiss={dismissReleaseNotes}
         isDarkMode={isDarkMode}
       />

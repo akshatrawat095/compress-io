@@ -44,30 +44,19 @@ jobs:
           body: |
             ## Compress I/O ${{ github.ref_name }}
 
-            > **Custom Windows installer, ~87% smaller updates, and silent background staging.**
+            > **In-app proprietary licensing, collaborator attribution, smoother UI transitions, and core optimizations.**
 
             ---
 
             ### ✨ What's New
-            - **Offline-Resilient Startup & Self-Contained Linux AppImage:** Linux `.AppImage` builds now bundle the SHA-256-verified static `ffmpeg` binary for full offline portability, and lightweight installs return smoothly to the dashboard with a non-blocking `Setup Engine` pill when opened offline.
-            - **AppImage `zsync` Delta Updates:** Embedded `gh-releases-zsync` update metadata into `.AppImage` releases and published matching `.AppImage.zsync` files alongside `.AppImage.sig`.
-            - **Native Windows ARM64 Support:** Native `aarch64-pc-windows-msvc` desktop + installer builds paired with a pinned SHA-256 `winarm64` FFmpeg runtime alongside Linux ARM64 and Apple Silicon.
-            - **Custom Frameless Windows Installer:** Bespoke botanical-sage WebView2 setup window with custom install location picker, live disk space checks, Explorer right-click integration (`Compress with Compress I/O`), atomic rollback, UAC elevation, full Uninstall cleanup, and headless `/S` + `/P` update support.
-            - **VS Code-Style Silent Background Updater & "What's New" Notes:** Stages verified updates quietly with the `Update` header pill and displays release highlights after upgrading or clicking the header version badge.
+            - **In-App License & Collaborator Attribution:** Added a dedicated `About & License` view with proprietary copyright terms, third-party engine notices, and official GitHub links — shaped by collaborator **Ishmeet Singh Sodhi** ([GitHub](https://github.com/ISHMEETSINGHSODHI) · [X (@IshmeetSingh_1)](https://x.com/IshmeetSingh_1))'s idea to surface licensing clearly inside the app.
+            - **Fluid Transitions & Botanical UI Polish:** Upgraded modal tab switching with spring-smooth pill motion, theme-aware GitHub and License vector icons across Light and Dark modes, and balanced centered footer attribution.
+            - **Optimizations, Metadata & Stability Fixes:** Standardized proprietary package/installer metadata across manifests, streamlined startup responsiveness, and applied general bug fixes and polish across Windows, macOS, and Linux.
 
             ---
 
-            ### 💡 Hybrid Mode & Upgrade Tip
-            - **Clean Windows Shortcut Naming:** Uses `Compress IO.lnk` and automatically cleans up any earlier `Compress I` folder during upgrade or uninstall.
-            - **Upgrading from `v0.1.60`:** Lightweight packages (`Windows`, `macOS`, `.deb`) fetch and cache FFmpeg once into local app data; future updates (`v0.1.64+`) reuse it automatically without re-downloading.
-            - **Keep `HYBRID ENGINE` ON (Default)** for fast 4K/HD compression (`NVENC` / `QuickSync` / `AMD VCN` / `VideoToolbox` / `VAAPI` + Dual-Engine batching), or toggle **OFF (`Tuned CPU`)** for exact **Target Size** precision.
-
-            ---
-
-            ### 🔐 Highlights & Security Hardening
-            - **SHA-256 Pinned Engine Cache & Sandboxing:** Verifies downloaded FFmpeg runtime archives against pinned SHA-256 hashes and enforces `file,crypto,data,pipe` protocol whitelisting.
-            - **Sigstore Cryptographic Attestations & SBOM:** Signed provenance certificates via GitHub OIDC & Sigstore plus `compress-io-sbom.spdx.json`.
-            - **Zero Upstream Vulnerabilities:** Audited cleanly across npm and Cargo dependencies.
+            ### 💡 Engine Tip
+            - **Keep `HYBRID ENGINE` ON (Default)** for hardware-accelerated 4K/HD compression (`NVENC` / `QuickSync` / `AMD VCN` / `VideoToolbox` / `VAAPI` + Dual-Engine batching), or toggle **OFF (`Tuned CPU`)** for exact **Target Size** precision.
 
             ---
 
@@ -92,7 +81,7 @@ jobs:
 
             ---
 
-            Built with ❤️ using Tauri v2 + React.
+            Built with ❤️ by **Akshat Rawat** using Tauri v2 + React · Proprietary Software (`All Rights Reserved`).
 
   # Step 2: Build for each platform and upload to the release created above
   build:
@@ -172,30 +161,19 @@ jobs:
           releaseBody: |
             ## Compress I/O ${{ github.ref_name }}
 
-            > **Custom Windows installer, ~87% smaller updates, and silent background staging.**
+            > **In-app proprietary licensing, collaborator attribution, smoother UI transitions, and core optimizations.**
 
             ---
 
             ### ✨ What's New
-            - **Offline-Resilient Startup & Self-Contained Linux AppImage:** Linux `.AppImage` builds now bundle the SHA-256-verified static `ffmpeg` binary for full offline portability, and lightweight installs return smoothly to the dashboard with a non-blocking `Setup Engine` pill when opened offline.
-            - **AppImage `zsync` Delta Updates:** Embedded `gh-releases-zsync` update metadata into `.AppImage` releases and published matching `.AppImage.zsync` files alongside `.AppImage.sig`.
-            - **Native Windows ARM64 Support:** Native `aarch64-pc-windows-msvc` desktop + installer builds paired with a pinned SHA-256 `winarm64` FFmpeg runtime alongside Linux ARM64 and Apple Silicon.
-            - **Custom Frameless Windows Installer:** Bespoke botanical-sage WebView2 setup window with custom install location picker, live disk space checks, Explorer right-click integration (`Compress with Compress I/O`), atomic rollback, UAC elevation, full Uninstall cleanup, and headless `/S` + `/P` update support.
-            - **VS Code-Style Silent Background Updater & "What's New" Notes:** Stages verified updates quietly with the `Update` header pill and displays release highlights after upgrading or clicking the header version badge.
+            - **In-App License & Collaborator Attribution:** Added a dedicated `About & License` view with proprietary copyright terms, third-party engine notices, and official GitHub links — shaped by collaborator **Ishmeet Singh Sodhi** ([GitHub](https://github.com/ISHMEETSINGHSODHI) · [X (@IshmeetSingh_1)](https://x.com/IshmeetSingh_1))'s idea to surface licensing clearly inside the app.
+            - **Fluid Transitions & Botanical UI Polish:** Upgraded modal tab switching with spring-smooth pill motion, theme-aware GitHub and License vector icons across Light and Dark modes, and balanced centered footer attribution.
+            - **Optimizations, Metadata & Stability Fixes:** Standardized proprietary package/installer metadata across manifests, streamlined startup responsiveness, and applied general bug fixes and polish across Windows, macOS, and Linux.
 
             ---
 
-            ### 💡 Hybrid Mode & Upgrade Tip
-            - **Clean Windows Shortcut Naming:** Uses `Compress IO.lnk` and automatically cleans up any earlier `Compress I` folder during upgrade or uninstall.
-            - **Upgrading from `v0.1.60`:** Lightweight packages (`Windows`, `macOS`, `.deb`) fetch and cache FFmpeg once into local app data; future updates (`v0.1.64+`) reuse it automatically without re-downloading.
-            - **Keep `HYBRID ENGINE` ON (Default)** for fast 4K/HD compression (`NVENC` / `QuickSync` / `AMD VCN` / `VideoToolbox` / `VAAPI` + Dual-Engine batching), or toggle **OFF (`Tuned CPU`)** for exact **Target Size** precision.
-
-            ---
-
-            ### 🔐 Highlights & Security Hardening
-            - **SHA-256 Pinned Engine Cache & Sandboxing:** Verifies downloaded FFmpeg runtime archives against pinned SHA-256 hashes and enforces `file,crypto,data,pipe` protocol whitelisting.
-            - **Sigstore Cryptographic Attestations & SBOM:** Signed provenance certificates via GitHub OIDC & Sigstore plus `compress-io-sbom.spdx.json`.
-            - **Zero Upstream Vulnerabilities:** Audited cleanly across npm and Cargo dependencies.
+            ### 💡 Engine Tip
+            - **Keep `HYBRID ENGINE` ON (Default)** for hardware-accelerated 4K/HD compression (`NVENC` / `QuickSync` / `AMD VCN` / `VideoToolbox` / `VAAPI` + Dual-Engine batching), or toggle **OFF (`Tuned CPU`)** for exact **Target Size** precision.
 
             ---
 
@@ -220,7 +198,7 @@ jobs:
 
             ---
 
-            Built with ❤️ using Tauri v2 + React.
+            Built with ❤️ by **Akshat Rawat** using Tauri v2 + React · Proprietary Software (`All Rights Reserved`).
           args: ${{ matrix.args }}
 
       - name: Upload AppImage zsync files (Linux)
