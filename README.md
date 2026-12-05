@@ -219,7 +219,7 @@ Bug reports, feature ideas, and private security reports are welcome — see [CO
   <p><b>Akshat Rawat</b> · Author</p>
   <p>
     <a href="https://github.com/akshatrawat095"><img alt="Akshat Rawat on GitHub" src="https://img.shields.io/badge/GitHub-akshatrawat095-424F3C?style=for-the-badge&logo=github&labelColor=0E130F" /></a>
-    <a href="https://x.com/AkshatRawat20"><img alt="Akshat Rawat on X" src="https://img.shields.io/badge/X-@AkshatRawat20-000000?style=for-the-badge&logo=x&logoColor=white&labelColor=0E130F" /></a>
+    <a href="https://x.com/AkshatRawat20"><img alt="Akshat Rawat on X" src="https://img.shields.io/badge/-@AkshatRawat20-000000?style=for-the-badge&logo=x&logoColor=white&labelColor=0E130F" /></a>
     <a href="https://instagram.com/error_on_first_tri3"><img alt="Akshat Rawat on Instagram" src="https://img.shields.io/badge/Instagram-@error__on__first__tri3-E4405F?style=for-the-badge&logo=instagram&logoColor=white&labelColor=0E130F" /></a>
   </p>
 
@@ -228,7 +228,7 @@ Bug reports, feature ideas, and private security reports are welcome — see [CO
   <p><b>Ishmeet Singh Sodhi</b> · Collaborator</p>
   <p>
     <a href="https://github.com/ISHMEETSINGHSODHI"><img alt="Ishmeet Singh Sodhi on GitHub" src="https://img.shields.io/badge/GitHub-ISHMEETSINGHSODHI-424F3C?style=for-the-badge&logo=github&labelColor=0E130F" /></a>
-    <a href="https://x.com/IshmeetSingh_1"><img alt="Ishmeet Singh Sodhi on X" src="https://img.shields.io/badge/X-@IshmeetSingh__1-000000?style=for-the-badge&logo=x&logoColor=white&labelColor=0E130F" /></a>
+    <a href="https://x.com/IshmeetSingh_1"><img alt="Ishmeet Singh Sodhi on X" src="https://img.shields.io/badge/-@IshmeetSingh__1-000000?style=for-the-badge&logo=x&logoColor=white&labelColor=0E130F" /></a>
   </p>
 
 </div>
