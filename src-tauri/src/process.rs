@@ -1,11 +1,26 @@
 use std::path::Path;
 use std::process::Command as StdCommand;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde::Serialize;
 use tauri::{AppHandle, Emitter};
 
 use crate::ffmpeg_runtime;
 use crate::probe::parse_ffmpeg_duration;
+
+static STOP_REQUESTED: AtomicBool = AtomicBool::new(false);
+
+pub(crate) fn mark_stop_requested() {
+    STOP_REQUESTED.store(true, Ordering::SeqCst);
+}
+
+pub(crate) fn clear_stop_requested() {
+    STOP_REQUESTED.store(false, Ordering::SeqCst);
+}
+
+pub(crate) fn is_stop_requested() -> bool {
+    STOP_REQUESTED.load(Ordering::SeqCst)
+}
 
 /// Allowed FFmpeg protocols (local files, in-memory pipes, and inline data only).
 pub(crate) const SAFE_PROTOCOLS: &str = "file,crypto,data,pipe";
@@ -198,6 +213,7 @@ pub(crate) fn absolutize_path(p: &str) -> String {
 
 /// Terminates active FFmpeg child processes across platforms (used on user cancel and window close).
 pub(crate) fn kill_active_ffmpeg() {
+    mark_stop_requested();
     #[cfg(target_os = "windows")]
     {
         use std::os::windows::process::CommandExt;
@@ -352,6 +368,9 @@ pub(crate) async fn run_ffmpeg_with_telemetry(
 
     let status = child.wait().await.map_err(|e| e.to_string())?;
     if !status.success() {
+        if is_stop_requested() {
+            return Err("Job cancelled by user".to_string());
+        }
         let code = status.code().unwrap_or(-1);
         return Err(format!("{} (Code {}): {}", opts.error_prefix, code, last_log_error));
     }

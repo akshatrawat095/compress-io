@@ -35,7 +35,7 @@
 
 <br />
 
-## Capabilities (`v0.1.64`)
+## Capabilities (`v0.1.65`)
 
 <table width="100%">
   <tr>
@@ -113,7 +113,7 @@ flowchart LR
 > ### Verify Binary Authenticity
 > Confirm that a downloaded installer matches an official GitHub Actions build:
 > ```bash
-> gh attestation verify compress-io_0.1.64_x64-setup.exe -R akshatrawat095/compress-io
+> gh attestation verify compress-io_0.1.65_x64-setup.exe -R akshatrawat095/compress-io
 > ```
 
 ### Security Matrix
@@ -202,6 +202,7 @@ If an image hits maximum encoder quality or a video already fits below the bitra
 **Compress I/O is proprietary, closed-source software — it is NOT open source.**
 
 - **Copyright:** `Copyright (c) 2026 Akshat Rawat. All Rights Reserved.` See [LICENSE](LICENSE) for full terms.
+- **All Versions Covered:** These proprietary terms govern all past, current, and future versions, releases, tags, and commits in this repository (no open-source license was ever granted for earlier releases).
 - **Source Code:** Viewing this repository on GitHub does **not** grant permission to copy, clone for use, modify, redistribute, bundle, sell, scrape for AI/ML training, or build derivative works from the codebase or assets without explicit written permission.
 - **Official Binaries:** Installers published under [Releases](https://github.com/akshatrawat095/compress-io/releases) are strictly licensed for **personal, non-commercial end-user use only** (redistribution, mirroring, reverse engineering, and commercial deployment are prohibited without prior written authorization).
 - **Third-Party Components:** Compress I/O runs separate third-party media binaries at runtime (such as FFmpeg, governed by GPL/LGPL), which remain licensed under their own respective upstream terms.

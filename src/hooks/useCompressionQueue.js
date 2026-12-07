@@ -87,6 +87,7 @@ export function useCompressionQueue({
 
     const setupTelemetry = async () => {
       unlistenTelemetry = await listen("ffmpeg-telemetry", (event) => {
+        if (isStoppingRef.current) return;
         const { job_id, current_secs, total_secs, speed, pass, total_passes, overall_percent, finalizing } = event.payload;
 
         if (isBatchPoolRef.current) {
@@ -247,16 +248,17 @@ export function useCompressionQueue({
   }, [enqueuePaths]);
 
   const stopJob = useCallback(async () => {
+    isStoppingRef.current = true;
+    isBatchPoolRef.current = false;
+    activeJobProgressRef.current = {};
+    setIsProcessing(false);
+    setTimeLeft(null);
+    setCurrentIndex(null);
+    setProgress(0);
+    rawProgress.set(0);
+    setFileQueue((prev) => prev.map((f) => (f.status === "processing" ? { ...f, status: "queued" } : f)));
     try {
       await invoke("stop_job");
-      isStoppingRef.current = true;
-      isBatchPoolRef.current = false;
-      activeJobProgressRef.current = {};
-      setIsProcessing(false);
-      setTimeLeft("PROCESS HALTED");
-      setProgress(0);
-      rawProgress.set(0);
-      setFileQueue((prev) => prev.map((f) => (f.status === "processing" ? { ...f, status: "queued" } : f)));
     } catch (e) {
       console.error("Stop failed:", e);
     }
@@ -267,6 +269,7 @@ export function useCompressionQueue({
     setProgress(0);
     setTimeLeft(null);
     if (fileQueue.length === 0) return false;
+    await invoke("clear_stop_flag").catch(() => {});
 
     setIsProcessing(true);
     rawProgress.set(0);
@@ -313,12 +316,26 @@ export function useCompressionQueue({
     };
 
     const markDone = (idx, finalPath, origSize, compSize) => {
+      if (isStoppingRef.current) {
+        setFileQueue((prev) => prev.map((f, j) => (j === idx ? { ...f, status: "queued" } : f)));
+        return;
+      }
       localSuccessCount += 1;
       thisRunOrig += origSize;
       thisRunComp += compSize;
       setFileQueue((prev) =>
         prev.map((f, j) => (j === idx ? { ...f, status: "done", finalPath, origSize, compSize } : f)),
       );
+    };
+
+    const handleJobFailure = (idx, err) => {
+      if (isStoppingRef.current) {
+        setFileQueue((prev) => prev.map((f, j) => (j === idx ? { ...f, status: "queued" } : f)));
+        return;
+      }
+      console.error(err);
+      setFileQueue((prev) => prev.map((f, j) => (j === idx ? { ...f, status: "error" } : f)));
+      setErrorToast(String(err));
     };
 
     const readSize = async (path) => {
@@ -389,19 +406,19 @@ export function useCompressionQueue({
             const compSize = await readSize(outPath);
             markDone(idx, outPath, origSize, compSize);
           } catch (e) {
-            console.error(e);
-            setFileQueue((prev) => prev.map((f, j) => (j === idx ? { ...f, status: "error" } : f)));
-            setErrorToast(String(e));
+            handleJobFailure(idx, e);
           } finally {
-            batchCompletedRef.current += 1;
-            const doneNow = batchCompletedRef.current;
-            const pct = Math.round((doneNow / totalInBatch) * 100);
-            setProgress(pct);
-            rawProgress.set(pct);
-            const elapsed = (Date.now() - compressStartTimeRef.current) / 1000;
-            if (doneNow < totalInBatch && elapsed > 0.3) {
-              const eta = (elapsed / doneNow) * (totalInBatch - doneNow);
-              setTimeLeft(`${doneNow}/${totalInBatch} · ${formatDurationSeconds(Math.max(1, Math.round(eta)))}`);
+            if (!isStoppingRef.current) {
+              batchCompletedRef.current += 1;
+              const doneNow = batchCompletedRef.current;
+              const pct = Math.round((doneNow / totalInBatch) * 100);
+              setProgress(pct);
+              rawProgress.set(pct);
+              const elapsed = (Date.now() - compressStartTimeRef.current) / 1000;
+              if (doneNow < totalInBatch && elapsed > 0.3) {
+                const eta = (elapsed / doneNow) * (totalInBatch - doneNow);
+                setTimeLeft(`${doneNow}/${totalInBatch} · ${formatDurationSeconds(Math.max(1, Math.round(eta)))}`);
+              }
             }
           }
         }
@@ -437,13 +454,11 @@ export function useCompressionQueue({
             const compSize = await readSize(outPath);
             markDone(idx, outPath, origSize, compSize);
           } catch (e) {
-            console.error(e);
-            setFileQueue((prev) => prev.map((f, j) => (j === idx ? { ...f, status: "error" } : f)));
-            setErrorToast(String(e));
+            handleJobFailure(idx, e);
           } finally {
             delete activeJobProgressRef.current[jid];
             batchCompletedRef.current += 1;
-            if (batchCompletedRef.current >= totalInBatch) {
+            if (!isStoppingRef.current && batchCompletedRef.current >= totalInBatch) {
               setProgress(100);
               rawProgress.set(100);
             }
@@ -480,24 +495,31 @@ export function useCompressionQueue({
           setTimeLeft("Calculating...");
 
           await compressSingleAsset(file, finalPath, useGpu, "single");
+          if (isStoppingRef.current) {
+            setFileQueue((prev) => prev.map((f, idx) => (idx === i ? { ...f, status: "queued" } : f)));
+            break;
+          }
           setProgress(100);
           rawProgress.set(100);
 
           const compSize = await readSize(finalPath);
           markDone(i, finalPath, origSize, compSize);
         } catch (e) {
-          console.error(e);
-          setFileQueue((prev) => prev.map((f, idx) => (idx === i ? { ...f, status: "error" } : f)));
-          setErrorToast(String(e));
+          handleJobFailure(i, e);
+          if (isStoppingRef.current) break;
         }
       }
     }
 
+    const wasStopped = isStoppingRef.current;
     setIsProcessing(false);
     setTimeLeft(null);
     setCurrentIndex(null);
-    const savedLocation = fileQueue.length === 1 ? singleSavePath : outputFolder;
-    if (localSuccessCount > 0) {
+    if (wasStopped) {
+      setProgress(0);
+      rawProgress.set(0);
+    } else if (localSuccessCount > 0) {
+      const savedLocation = fileQueue.length === 1 ? singleSavePath : outputFolder;
       setSuccessData({ count: localSuccessCount, path: savedLocation, origSize: thisRunOrig, compSize: thisRunComp });
     }
     return true;

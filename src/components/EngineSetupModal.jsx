@@ -7,6 +7,18 @@ function formatMiB(bytes) {
   return (bytes / (1024 * 1024)).toFixed(1);
 }
 
+function formatSetupError(msg) {
+  if (!msg) return 'Connect to the internet once to download and verify the FFmpeg runtime.';
+  const text = String(msg);
+  if (/sha-256 verification failed/i.test(text)) {
+    return 'Downloaded runtime checksum did not match. Retry when your connection is stable.';
+  }
+  if (/network error|timed out|dns|failed to download/i.test(text)) {
+    return 'Could not download the FFmpeg runtime. Check your internet connection and retry.';
+  }
+  return text;
+}
+
 export default function EngineSetupModal({ isDarkMode, runtime }) {
   const shouldShow = Boolean(runtime?.isModalOpen);
   const stageLabel =
@@ -77,7 +89,7 @@ export default function EngineSetupModal({ isDarkMode, runtime }) {
                 <div className={`p-3 rounded-xl text-[11px] font-medium border text-left break-words ${
                   isDarkMode ? 'bg-[#B85442]/12 border-[#B85442]/30 text-[#F2B8AD]' : 'bg-[#FDF1EE] border-[#E7BFB6] text-[#8F3728]'
                 }`}>
-                  {runtime.errorMsg || 'Connect to the internet once to download and verify the FFmpeg runtime.'}
+                  {formatSetupError(runtime.errorMsg)}
                 </div>
                 <div className="flex gap-2.5 w-full">
                   <button

@@ -6,6 +6,7 @@ import MotionSelect from "./MotionSelect";
 
 const SettingsDeck = React.memo(({
   isDarkMode,
+  fileCount,
   hasImages,
   hasVideos,
   useGpu,
@@ -115,7 +116,7 @@ const SettingsDeck = React.memo(({
         <div className="flex flex-col gap-1 mt-1">
           <div className="flex items-center justify-between px-1">
             <div className="flex items-center gap-1.5">
-              <Icon name="terminal" className={`w-2.5 h-2.5 ${isDarkMode ? "text-studio-lichen" : "text-studio-olive"}`} />
+              <Icon name="target" className={`w-2.5 h-2.5 ${isDarkMode ? "text-studio-lichen" : "text-studio-olive"}`} />
               <span className={`text-[9px] font-black uppercase tracking-widest ${isDarkMode ? "text-[#ECEAE2]" : "text-[#242B22]"}`}>
                 TARGET SIZE
               </span>
@@ -245,13 +246,12 @@ const SettingsDeck = React.memo(({
               : "bg-gradient-to-r from-studio-forest to-studio-olive border-studio-forest/40 text-[#FAF9F5] shadow-[0_12px_28px_rgba(66,79,60,0.28)]"
           }`}
         >
-          <div className={`w-1.5 h-1.5 rounded-full ${isProcessing ? "bg-[#C28D38] animate-pulse" : "bg-[#FAF9F5]"}`} />
           <div className="flex flex-col items-center text-center">
             <span className="text-[10px] font-black">
-              {isProcessing ? `STOP (${Math.round(progress)}%)` : "START COMPRESS"}
+              {isProcessing ? `Stop (${Math.round(progress)}%)` : fileCount > 1 ? "Compress Files" : "Compress"}
             </span>
             {isProcessing && timeLeft && (
-              <span className="text-[8px] opacity-60 font-bold mt-0.5 whitespace-nowrap">{timeLeft} REMAINING</span>
+              <span className="text-[8px] opacity-60 font-bold mt-0.5 whitespace-nowrap">{timeLeft} remaining</span>
             )}
           </div>
         </motion.button>

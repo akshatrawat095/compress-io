@@ -5,128 +5,147 @@ const ERROR_PATTERNS = [
   {
     match: /target size requires a lossy format/i,
     title: 'FORMAT MISMATCH',
-    desc: 'Target-size compression requires a lossy image format rather than PNG or BMP.',
-    technical: 'Two-step quality binary search requires adjustable quantization (JPG/WebP).',
-    suggestion: 'Switch Output Format from "Same as Input" to JPG or WebP and retry.',
+    desc: 'Target-size compression needs a lossy image format rather than PNG or BMP.',
+    hint: 'Change Output Format from "Same as Input" to JPG or WebP and retry.',
     icon: 'format',
   },
   {
     match: /cannot compress to this target size without reducing dimensions/i,
     title: 'TARGET TOO SMALL',
-    desc: 'Even at minimum quality, this image still exceeds your target byte budget.',
-    technical: 'Exhausted encoder quality bounds without meeting target_bytes.',
-    suggestion: 'Increase the target size or set smaller Width / Height dimensions.',
+    desc: 'Even at lowest quality, this image still exceeds your requested size limit.',
+    hint: 'Increase the target size or set smaller Width / Height dimensions.',
     icon: 'format',
-  },
-  {
-    match: /gpu encode failed.*code\s*(\d+)/i,
-    title: 'GPU ENCODE FAILED',
-    desc: 'The hardware video encoder returned an error for this stream or driver configuration.',
-    technical: 'Hardware HEVC backend returned a non-zero exit code during encode.',
-    suggestion: 'Turn off Hybrid Engine to fall back to CPU x265, or update your GPU drivers.',
-    icon: 'gpu',
-  },
-  {
-    match: /could not determine video duration/i,
-    title: 'DURATION UNKNOWN',
-    desc: 'Could not read a valid duration from the container header to compute a target bitrate.',
-    technical: 'Missing or N/A Duration header in FFmpeg stream probe output.',
-    suggestion: 'Remux the video to a standard MP4/MKV container first and retry.',
-    icon: 'engine',
   },
   {
     match: /target size is too small for this video/i,
     title: 'TARGET TOO SMALL',
-    desc: 'The computed video bitrate falls below the minimum usable floor (< 50 kbps) for this runtime.',
-    technical: 'Calculated video budget dropped under the 50 kbps floor after audio reservation.',
-    suggestion: 'Raise the target file size or trim the clip duration first.',
+    desc: 'The requested file size is too small for the length of this video.',
+    hint: 'Choose a larger target file size or trim the clip shorter first.',
     icon: 'format',
   },
   {
-    match: /pass 1 failed.*code\s*(\d+)/i,
-    title: 'ENCODE PASS 1 FAILED',
-    desc: 'First-pass bitrate analysis failed for this input stream.',
-    technical: 'FFmpeg pass-1 analysis returned a non-zero exit code.',
-    suggestion: 'Disable Hybrid Engine or check whether the source stream plays cleanly.',
+    match: /no space left on device|not enough space|disk full/i,
+    title: 'DISK FULL',
+    desc: 'There is not enough free storage space to save the compressed file.',
+    hint: 'Free up space on the destination drive and try again.',
+    icon: 'missing',
+  },
+  {
+    match: /permission denied|access is denied|being used by another process|read-only file system/i,
+    title: 'CANNOT WRITE OUTPUT',
+    desc: 'The destination folder is protected or the output file is open in another app.',
+    hint: 'Save to a different folder (like Desktop or Documents) or close apps using that file.',
+    icon: 'missing',
+  },
+  {
+    match: /could not determine video duration|moov atom not found|invalid data found/i,
+    title: 'UNREADABLE MEDIA FILE',
+    desc: 'Could not read complete stream metadata from this file; the file may be incomplete or damaged.',
+    hint: 'Make sure the file plays in your media player or re-export it first.',
     icon: 'engine',
   },
   {
-    match: /pass 2 failed.*code\s*(\d+)/i,
-    title: 'ENCODE PASS 2 FAILED',
-    desc: 'Second-pass compression failed while writing the final stream.',
-    technical: 'FFmpeg pass-2 encode returned a non-zero exit code.',
-    suggestion: 'Increase the target file size slightly or free up memory and disk space.',
+    match: /not divisible by 2|height not divisible|width not divisible|unsupported codec|unknown decoder/i,
+    title: 'UNSUPPORTED STREAM FORMAT',
+    desc: 'This video or codec layout could not be converted automatically.',
+    hint: 'Try disabling Hybrid Engine or converting the source clip to a standard MP4 first.',
+    icon: 'format',
+  },
+  {
+    match: /gpu encode failed.*code\s*(-?\d+)/i,
+    title: 'HARDWARE ENCODER ISSUE',
+    desc: 'Your graphics encoder could not process this clip and CPU fallback did not complete.',
+    hint: 'Disable Hybrid Engine and retry, or check that your GPU drivers are up to date.',
+    icon: 'gpu',
+  },
+  {
+    match: /pass [12] failed.*code\s*(-?\d+)/i,
+    title: 'TWO-PASS ENCODE FAILED',
+    desc: 'Could not complete target-size encoding for this video.',
+    hint: 'Try a slightly larger target file size or free up system memory.',
     icon: 'engine',
   },
   {
     match: /gif error/i,
-    title: 'GIF ENCODE FAILED',
-    desc: 'Could not generate an optimized palette GIF from the input stream.',
-    technical: 'palettegen / paletteuse filter graph exited with an error.',
-    suggestion: 'Try exporting to WebM or MP4 instead, or downscale unusually large inputs.',
+    title: 'GIF EXPORT FAILED',
+    desc: 'Could not create an optimized GIF from this clip.',
+    hint: 'Try exporting as WebM or MP4 instead, or resize large clips before converting.',
     icon: 'engine',
   },
   {
     match: /input file not found/i,
     title: 'FILE NOT FOUND',
-    desc: 'The source file is no longer accessible at its queued path.',
-    technical: 'Path::exists() returned false before launching FFmpeg.',
-    suggestion: 'Remove the missing item and add the file again from its current folder.',
+    desc: 'The queued file could not be found at its original location.',
+    hint: 'Remove the item from the list and add it again.',
     icon: 'missing',
   },
   {
     match: /security error.*path traversal|security error.*only absolute paths/i,
     title: 'INVALID FILE PATH',
-    desc: 'Rejected an invalid or relative path before reading from disk.',
-    technical: 'read_file_bytes rejected a non-absolute or traversal path.',
-    suggestion: 'Re-add the file using the standard picker or drag-and-drop.',
+    desc: 'That file path could not be opened safely.',
+    hint: 'Remove the file and add it again using drag-and-drop or the file picker.',
     icon: 'missing',
   },
   {
     match: /could not load preview/i,
     title: 'PREVIEW UNAVAILABLE',
-    desc: 'Could not read image bytes to open the before/after comparison view.',
-    technical: 'read_file_bytes failed while creating preview object URLs.',
-    suggestion: 'Open the exported file directly in your folder to inspect it.',
+    desc: 'Could not load the image preview in this window.',
+    hint: 'Open the compressed file directly in its folder to check it.',
     icon: 'preview',
   },
   {
     match: /ffmpeg runtime|failed to find ffmpeg|failed to run ffmpeg|runtime not initialized/i,
     title: 'MEDIA ENGINE UNAVAILABLE',
-    desc: 'The verified FFmpeg runtime could not be located or launched.',
-    technical: 'Runtime resolver or child spawn failed for the local FFmpeg executable.',
-    suggestion: 'Use Setup Engine in the top bar or check whether security software blocked FFmpeg.',
+    desc: 'The FFmpeg engine could not be found or started on this device.',
+    hint: 'Use Setup Engine in the top bar, or check if security software blocked FFmpeg.',
     icon: 'engine',
   },
   {
-    match: /error.*code\s*(\d+)/i,
-    title: 'ENCODE FAILED',
-    desc: 'FFmpeg exited with an error while processing this file.',
-    technical: 'Check the raw error output below for the exact filter or codec message.',
-    suggestion: 'Retry with Hybrid Engine disabled or try converting unusual inputs to MP4/JPG first.',
+    match: /network error|timed out|dns|failed to send request/i,
+    title: 'CONNECTION ERROR',
+    desc: 'Could not reach the server to download the required component.',
+    hint: 'Check your internet connection and retry.',
+    icon: 'engine',
+  },
+  {
+    match: /error.*code\s*(-?\d+)/i,
+    title: 'COULD NOT COMPRESS FILE',
+    desc: 'The media encoder stopped before finishing this file.',
+    hint: 'Retry with Hybrid Engine turned off, or test with a standard MP4 / JPG output format.',
     icon: 'engine',
   },
   {
     match: /wait failed/i,
     title: 'PROCESS INTERRUPTED',
-    desc: 'The active background job terminated before returning an exit status.',
-    technical: 'OS child wait handle closed unexpectedly during processing.',
-    suggestion: 'Free system memory and run the job again.',
+    desc: 'The compression task stopped unexpectedly before finishing.',
+    hint: 'Close heavy background apps to free memory and retry.',
     icon: 'engine',
   },
 ];
+
+function formatTechnicalCause(raw) {
+  const match = raw.match(/\(Code\s*-?\d+\):\s*(.+)$/i);
+  if (!match) return null;
+  const line = match[1].trim();
+  if (!line || line === 'Unknown FFmpeg Error') return null;
+  return line;
+}
 
 function parseError(raw) {
   const str = typeof raw === 'string' ? raw : String(raw);
   const matched = ERROR_PATTERNS.find((pattern) => pattern.match.test(str));
   if (matched) {
-    return { ...matched, raw: str };
+    return {
+      ...matched,
+      cause: matched.title === 'COULD NOT COMPRESS FILE' ? formatTechnicalCause(str) : null,
+      raw: str,
+    };
   }
   return {
-    title: 'PROCESSING ERROR',
-    desc: 'An unexpected error occurred during compression. See the raw log below for specifics.',
-    technical: 'Unhandled backend error string returned across the Tauri command boundary.',
-    suggestion: 'Retry the operation or check the raw output below.',
+    title: 'SOMETHING WENT WRONG',
+    desc: 'Compression did not finish for this file.',
+    cause: formatTechnicalCause(str),
+    hint: 'Retry the operation, or check the technical log below if this continues.',
     icon: 'generic',
     raw: str,
   };
@@ -208,7 +227,7 @@ export default function ErrorToast({ error, isDarkMode, onDismiss }) {
             <div className="p-6 flex flex-col items-center text-center">
               <ErrorIcon type={parsed.icon} />
 
-              <h2 className="mt-4 mb-1.5 text-lg font-black tracking-[0.14em] uppercase">
+              <h2 className="mt-4 mb-1.5 text-lg font-black tracking-[0.12em] uppercase">
                 {parsed.title}
               </h2>
 
@@ -220,12 +239,10 @@ export default function ErrorToast({ error, isDarkMode, onDismiss }) {
                 {parsed.desc}
               </p>
 
-              {parsed.technical && (
+              {parsed.cause && (
                 <div
                   className={`mt-3 w-full p-3 rounded-xl border text-left ${
-                    isDarkMode
-                      ? 'bg-white/5 border-white/10'
-                      : 'bg-[#F2F0EB] border-[#DFDCD2]'
+                    isDarkMode ? 'bg-white/5 border-white/10' : 'bg-[#F2F0EB] border-[#DFDCD2]'
                   }`}
                 >
                   <span
@@ -233,24 +250,18 @@ export default function ErrorToast({ error, isDarkMode, onDismiss }) {
                       isDarkMode ? 'text-[#8C9488]' : 'text-[#6A7164]'
                     }`}
                   >
-                    Details
+                    Reason
                   </span>
-                  <p
-                    className={`text-[10px] font-mono leading-relaxed ${
-                      isDarkMode ? 'text-[#BFC6BA]' : 'text-[#444B40]'
-                    }`}
-                  >
-                    {parsed.technical}
+                  <p className={`text-[11px] font-mono leading-relaxed break-words ${isDarkMode ? 'text-[#BFC6BA]' : 'text-[#444B40]'}`}>
+                    {parsed.cause}
                   </p>
                 </div>
               )}
 
-              {parsed.suggestion && (
+              {parsed.hint && (
                 <div
                   className={`mt-3 w-full p-3 rounded-xl border text-left ${
-                    isDarkMode
-                      ? 'bg-studio-sage/10 border-studio-sage/25'
-                      : 'bg-[#EAEFE6] border-[#CED7C7]'
+                    isDarkMode ? 'bg-studio-sage/10 border-studio-sage/25' : 'bg-[#EAEFE6] border-[#CED7C7]'
                   }`}
                 >
                   <span
@@ -258,25 +269,17 @@ export default function ErrorToast({ error, isDarkMode, onDismiss }) {
                       isDarkMode ? 'text-studio-moss' : 'text-studio-forest'
                     }`}
                   >
-                    Suggested Fix
+                    What To Try
                   </span>
-                  <span
-                    className={`text-[11px] font-medium leading-snug ${
-                      isDarkMode ? 'text-[#DCE2D7]' : 'text-[#2D352B]'
-                    }`}
-                  >
-                    {parsed.suggestion}
+                  <span className={`text-[11px] font-medium leading-snug ${isDarkMode ? 'text-[#DCE2D7]' : 'text-[#2D352B]'}`}>
+                    {parsed.hint}
                   </span>
                 </div>
               )}
 
-              <details
-                className={`mt-3 w-full text-left ${
-                  isDarkMode ? 'text-[#8C9488]' : 'text-[#6A7164]'
-                }`}
-              >
+              <details className={`mt-3 w-full text-left ${isDarkMode ? 'text-[#8C9488]' : 'text-[#6A7164]'}`}>
                 <summary className="text-[8px] font-bold uppercase tracking-[0.2em] cursor-pointer hover:text-[#B85442] transition-colors select-none">
-                  Raw Error Output
+                  Technical Log
                 </summary>
                 <pre
                   className={`mt-2 p-2.5 rounded-lg text-[9px] font-mono leading-relaxed break-words whitespace-pre-wrap max-h-24 overflow-auto border ${
@@ -293,9 +296,7 @@ export default function ErrorToast({ error, isDarkMode, onDismiss }) {
                 type="button"
                 onClick={onDismiss}
                 className={`mt-5 w-full py-3 rounded-xl font-black uppercase tracking-[0.2em] text-[10px] transition-all cursor-pointer ${
-                  isDarkMode
-                    ? 'bg-[#F2F0EB] text-[#1D241C] hover:bg-white'
-                    : 'bg-studio-forest text-[#FAF9F5] hover:bg-studio-olive'
+                  isDarkMode ? 'bg-[#F2F0EB] text-[#1D241C] hover:bg-white' : 'bg-studio-forest text-[#FAF9F5] hover:bg-studio-olive'
                 }`}
               >
                 Dismiss

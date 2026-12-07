@@ -4,6 +4,17 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { buildMarkdownComponents } from './markdownComponents';
 
+function formatUpdaterError(msg) {
+  const text = String(msg || '');
+  if (/network|dns|timed out|send request|error sending request/i.test(text)) {
+    return 'Unable to download the update right now. Check your internet connection and retry.';
+  }
+  if (/signature|pubkey|minisign/i.test(text)) {
+    return 'Update package verification failed. Please download the latest installer directly from Releases.';
+  }
+  return text;
+}
+
 export default function UpdaterModal({ isDarkMode, updater }) {
   const cardRef = useRef(null);
 
@@ -103,7 +114,7 @@ export default function UpdaterModal({ isDarkMode, updater }) {
 
               {errorMsg && status === 'error' && (
                 <p className="text-[11px] text-[#B85442] font-semibold mb-3 px-2 break-words w-full">
-                  {errorMsg}
+                  {formatUpdaterError(errorMsg)}
                 </p>
               )}
 
@@ -119,7 +130,7 @@ export default function UpdaterModal({ isDarkMode, updater }) {
                   </div>
                   <div className="flex items-center justify-between text-[10px] font-black font-mono tracking-widest">
                     <span className={isDarkMode ? 'text-studio-lichen' : 'text-[#555C50]'}>
-                      {status === 'installing' ? 'APPLYING QUIET UPDATE...' : `STAGING IN BACKGROUND... ${progress}%`}
+                      {status === 'installing' ? 'Installing update...' : `Downloading update... ${progress}%`}
                     </span>
                     {status === 'downloading' && (
                       <button
