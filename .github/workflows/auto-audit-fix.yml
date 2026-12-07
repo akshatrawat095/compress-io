@@ -1,0 +1,114 @@
+name: Auto Dependency Security Patch
+
+"on":
+  schedule:
+    - cron: '15 6 * * *' # Daily check at 06:15 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  auto-patch:
+    name: Patch Vulnerable Lockfiles
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        with:
+          egress-policy: audit
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+
+      - name: Install cargo-audit
+        uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2
+        with:
+          tool: cargo-audit
+
+      - name: Patch vulnerable npm dependencies (SemVer-safe)
+        run: |
+          if ! npm audit --audit-level=high; then
+            npm audit fix --audit-level=high || true
+            npm run build
+          fi
+
+      - name: Patch vulnerable Rust lockfile crates
+        run: |
+          cargo audit --file src-tauri/Cargo.lock --json \
+            --ignore RUSTSEC-2024-0370 --ignore RUSTSEC-2026-0371 \
+            --ignore RUSTSEC-2026-0370 --ignore RUSTSEC-2026-0372 \
+            --ignore RUSTSEC-2024-0429 --ignore RUSTSEC-2026-0543 \
+            > /tmp/cargo-audit.json || true
+
+          node -e '
+            const fs = require("node:fs");
+            const { execFileSync } = require("node:child_process");
+            const report = JSON.parse(fs.readFileSync("/tmp/cargo-audit.json", "utf8"));
+            const vulns = report?.vulnerabilities?.list || [];
+            const patchable = [...new Set(
+              vulns
+                .filter((v) => Array.isArray(v?.versions?.patched) && v.versions.patched.length > 0)
+                .map((v) => v?.package?.name)
+                .filter(Boolean)
+            )];
+            if (patchable.length === 0) {
+              console.log("No patchable Rust advisories found.");
+              process.exit(0);
+            }
+            console.log("Updating patchable crates:", patchable.join(", "));
+            const installerLock = fs.readFileSync("src-tauri/installer/Cargo.lock", "utf8");
+            for (const crate of patchable) {
+              execFileSync("cargo", ["update", "--manifest-path", "src-tauri/Cargo.toml", "-p", crate], { stdio: "inherit" });
+              if (installerLock.includes(`name = "${crate}"`)) {
+                execFileSync("cargo", ["update", "--manifest-path", "src-tauri/installer/Cargo.toml", "-p", crate], { stdio: "inherit" });
+              }
+            }
+          '
+
+      - name: Open security patch PR if lockfiles changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet -- package.json package-lock.json src-tauri/Cargo.lock src-tauri/installer/Cargo.lock; then
+            echo "Lockfiles already clean — nothing to PR."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          BRANCH="chore/auto-security-patches"
+          git checkout -B "$BRANCH"
+          git add package.json package-lock.json src-tauri/Cargo.lock src-tauri/installer/Cargo.lock
+          git commit -m "chore(security): auto-patch vulnerable lockfile dependencies"
+          git push --force origin "$BRANCH"
+
+          EXISTING_PR=$(gh pr list --repo "${{ github.repository }}" --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -z "$EXISTING_PR" ]; then
+            gh pr create \
+              --repo "${{ github.repository }}" \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore(security): auto-patch vulnerable dependencies" \
+              --body-file - <<'EOF'
+Automated security lockfile updates triggered by the scheduled audit check (`npm audit fix` and `cargo update` for crates with published patches).
+EOF
+          else
+            echo "Updated existing auto-patch PR #$EXISTING_PR."
+          fi

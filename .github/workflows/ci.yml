@@ -11,7 +11,7 @@ permissions: {}
 
 jobs:
   test-build:
-    name: Build & Security Audit
+    name: Build Verification
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -36,9 +36,44 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # 🛡️ SECURITY: Audit npm dependencies for known CVEs
+      - name: Build frontend bundle
+        run: npm run build
+
+  security-audit:
+    name: Security Audit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      # 🛡️ SECURITY: Harden GitHub Actions runner against unauthorized network exfiltration
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        with:
+          egress-policy: audit
+
+      # 🛡️ SECURITY: All actions pinned to immutable commit SHAs
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Advisory-only so newly published upstream CVEs don't deadlock unrelated PRs;
+      # Dependabot Security Updates and Auto Audit Fix open patch PRs automatically.
       - name: Frontend security audit check
-        run: npm audit --audit-level=high
+        continue-on-error: true
+        run: |
+          if ! npm audit --audit-level=high; then
+            echo "::warning::npm audit found high/critical vulnerabilities (run Auto Audit Fix or check Dependabot PRs)."
+            exit 1
+          fi
 
       # 🛡️ SECURITY: Install prebuilt cargo-audit binary in seconds (no source compilation)
       - name: Install cargo-audit
@@ -48,7 +83,9 @@ jobs:
 
       # 🛡️ SECURITY: Audit Rust backend crates for known security advisories natively via CLI
       - name: Rust security audit check
-        run: cargo audit --file src-tauri/Cargo.lock --ignore RUSTSEC-2024-0370 --ignore RUSTSEC-2026-0371 --ignore RUSTSEC-2026-0370 --ignore RUSTSEC-2026-0372 --ignore RUSTSEC-2024-0429 --ignore RUSTSEC-2026-0543
-
-      - name: Build frontend bundle
-        run: npm run build
+        continue-on-error: true
+        run: |
+          if ! cargo audit --file src-tauri/Cargo.lock --ignore RUSTSEC-2024-0370 --ignore RUSTSEC-2026-0371 --ignore RUSTSEC-2026-0370 --ignore RUSTSEC-2026-0372 --ignore RUSTSEC-2024-0429 --ignore RUSTSEC-2026-0543; then
+            echo "::warning::cargo audit found RustSec vulnerabilities (Auto Audit Fix / Dependabot will open a patch PR)."
+            exit 1
+          fi
