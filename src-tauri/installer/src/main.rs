@@ -403,10 +403,11 @@ fn remove_broken_slash_shortcut(base_dir: Option<PathBuf>) {
 }
 
 fn cleanup_legacy_shortcuts() {
-    for legacy in [legacy_start_menu_shortcut_path(), legacy_desktop_shortcut_path()] {
-        if let Some(p) = legacy {
-            let _ = fs::remove_file(p);
-        }
+    for path in [legacy_start_menu_shortcut_path(), legacy_desktop_shortcut_path()]
+        .into_iter()
+        .flatten()
+    {
+        let _ = fs::remove_file(path);
     }
     let programs_dir = dirs::data_dir().map(|d| {
         d.join("Microsoft")
@@ -853,10 +854,11 @@ where
     report(42.0, "CLEANING EXPLORER, SHORTCUTS & REGISTRY...");
     register_explorer_context_menu(Path::new(""), false);
     cleanup_legacy_shortcuts();
-    for maybe_path in [start_menu_shortcut_path(), desktop_shortcut_path()] {
-        if let Some(p) = maybe_path {
-            let _ = fs::remove_file(p);
-        }
+    for path in [start_menu_shortcut_path(), desktop_shortcut_path()]
+        .into_iter()
+        .flatten()
+    {
+        let _ = fs::remove_file(path);
     }
 
     let (reg_dir, _) = read_existing_install_info();

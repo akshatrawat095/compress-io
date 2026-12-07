@@ -17,7 +17,6 @@ export default function Magnetic({ children }) {
         const middleX = clientX - (left + width / 2);
         const middleY = clientY - (top + height / 2);
         
-        // Multiplier controls the "strength" of the magnetic pull
         x.set(middleX * 0.35);
         y.set(middleY * 0.35);
     };

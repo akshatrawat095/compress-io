@@ -5,7 +5,7 @@ name: Release
     tags:
       - 'v*'
 
-# ── SECURITY: Remove top-level permissions; define per-job (least privilege) ──
+# Define permissions per job rather than globally
 permissions: {}
 
 jobs:
@@ -17,16 +17,13 @@ jobs:
     outputs:
       release_id: ${{ steps.create-release.outputs.id }}
     steps:
-      # 🛡️ SECURITY: Harden GitHub Actions runner against unauthorized network exfiltration
       - name: Harden Runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
         with:
           egress-policy: audit
 
-      # 🛡️ SECURITY: All actions pinned to immutable commit SHAs
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # 🛡️ SECURITY: Generate official Software Bill of Materials (SBOM in SPDX format)
       - name: Generate Repository SBOM
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
@@ -48,20 +45,20 @@ jobs:
 
             ---
 
-            ### ✨ What's New
+            ### What's New
             - **In-App License & Collaborator Attribution:** Added a dedicated `About & License` view with proprietary copyright terms, third-party engine notices, and official GitHub links — shaped by collaborator **Ishmeet Singh Sodhi** ([GitHub](https://github.com/ISHMEETSINGHSODHI) · [X (@IshmeetSingh_1)](https://x.com/IshmeetSingh_1))'s idea to surface licensing clearly inside the app.
-            - **Fluid Transitions & Botanical UI Polish:** Upgraded modal tab switching with spring-smooth pill motion, theme-aware GitHub and License vector icons across Light and Dark modes, and balanced centered footer attribution.
-            - **Optimizations, Metadata & Stability Fixes:** Standardized proprietary package/installer metadata across manifests, streamlined startup responsiveness, and applied general bug fixes and polish across Windows, macOS, and Linux.
+            - **UI Transitions & Styling:** Upgraded modal tab switching with smooth pill motion, theme-aware GitHub and License vector icons across Light and Dark modes, and balanced centered footer attribution.
+            - **Optimizations, Metadata & Stability Fixes:** Standardized proprietary package/installer metadata across manifests, improved startup responsiveness, and applied bug fixes across Windows, macOS, and Linux.
 
             ---
 
-            ### 💡 Engine Tip
+            ### Engine Note
             - **Keep `HYBRID ENGINE` ON (Default)** for hardware-accelerated 4K/HD compression (`NVENC` / `QuickSync` / `AMD VCN` / `VideoToolbox` / `VAAPI` + Dual-Engine batching), or toggle **OFF (`Tuned CPU`)** for exact **Target Size** precision.
 
             ---
 
-            ### 🔐 Verify Binary Authenticity
-            You can verify that any downloaded binary was built directly from our GitHub Actions pipeline and hasn't been modified:
+            ### Verify Binary Authenticity
+            Confirm that any downloaded installer was built directly by GitHub Actions without modification:
 
             ```bash
             gh attestation verify <downloaded-binary> -R ${{ github.repository }}
@@ -69,19 +66,19 @@ jobs:
 
             ---
 
-            ### 📋 Security & Compliance Matrix
-            | Layer | Security Standard | Status |
+            ### Supply Chain & Verification
+            | Layer | Control | Status |
             | :--- | :--- | :---: |
-            | **Build Provenance** | Sigstore Cryptographic Attestation | 🔏 SLSA Level 3 |
-            | **Transparency** | Software Bill of Materials (SPDX JSON) | 📜 Included |
-            | **CI Pipeline** | StepSecurity Kernel Egress Monitoring | 🛡️ Protected |
-            | **Engine Sandbox** | SHA-256 Runtime + FFmpeg Protocol Whitelist | 🔐 Hardened |
-            | **Dependencies** | Automated `npm audit` + `cargo audit` in CI | 🛡️ 0 Known CVEs |
-            | **Workflows** | Immutable 40-Character Commit SHA Pinning | 🔒 Enforced |
+            | **Build Provenance** | Sigstore Cryptographic Attestation | SLSA Level 3 |
+            | **Transparency** | Software Bill of Materials (SPDX JSON) | Included |
+            | **CI Pipeline** | StepSecurity Kernel Egress Monitoring | Protected |
+            | **Engine Sandbox** | SHA-256 Runtime + FFmpeg Protocol Allowlist | Hardened |
+            | **Dependencies** | Automated `npm audit` + `cargo audit` in CI | 0 Known CVEs |
+            | **Workflows** | Immutable 40-Character Commit SHA Pinning | Enforced |
 
             ---
 
-            Built with ❤️ by **Akshat Rawat** using Tauri v2 + React · Proprietary Software (`All Rights Reserved`).
+            Built by **Akshat Rawat** using Tauri v2 + React · Proprietary Software (`All Rights Reserved`).
 
   # Step 2: Build for each platform and upload to the release created above
   build:
@@ -113,7 +110,7 @@ jobs:
     runs-on: ${{ matrix.platform }}
 
     steps:
-      # 🛡️ SECURITY: Harden GitHub Actions runner (Linux only — harden-runner doesn't support macOS/Windows)
+      # Harden Linux runner with StepSecurity (Linux-only support)
       - name: Harden Runner
         if: runner.os == 'Linux'
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
@@ -137,12 +134,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils zsync xz-utils
 
-      # ── FFmpeg Runtime Decoupled ──────────────────────────────────────────
-      # FFmpeg binaries are downloaded once on first run into the user's app-data
-      # cache and verified against pinned SHA-256 checksums, keeping installers
-      # and in-app updates lightweight across Windows, macOS, and Linux.
-
-      # ─────────────────────────────────────────────────────────────────────
+      # FFmpeg downloads on first launch into local app data and verifies SHA-256 checksums,
+      # keeping platform installers and OTA update bundles small.
 
       - name: Install frontend dependencies
         run: npm ci
@@ -165,20 +158,20 @@ jobs:
 
             ---
 
-            ### ✨ What's New
+            ### What's New
             - **In-App License & Collaborator Attribution:** Added a dedicated `About & License` view with proprietary copyright terms, third-party engine notices, and official GitHub links — shaped by collaborator **Ishmeet Singh Sodhi** ([GitHub](https://github.com/ISHMEETSINGHSODHI) · [X (@IshmeetSingh_1)](https://x.com/IshmeetSingh_1))'s idea to surface licensing clearly inside the app.
-            - **Fluid Transitions & Botanical UI Polish:** Upgraded modal tab switching with spring-smooth pill motion, theme-aware GitHub and License vector icons across Light and Dark modes, and balanced centered footer attribution.
-            - **Optimizations, Metadata & Stability Fixes:** Standardized proprietary package/installer metadata across manifests, streamlined startup responsiveness, and applied general bug fixes and polish across Windows, macOS, and Linux.
+            - **UI Transitions & Styling:** Upgraded modal tab switching with smooth pill motion, theme-aware GitHub and License vector icons across Light and Dark modes, and balanced centered footer attribution.
+            - **Optimizations, Metadata & Stability Fixes:** Standardized proprietary package/installer metadata across manifests, improved startup responsiveness, and applied bug fixes across Windows, macOS, and Linux.
 
             ---
 
-            ### 💡 Engine Tip
+            ### Engine Note
             - **Keep `HYBRID ENGINE` ON (Default)** for hardware-accelerated 4K/HD compression (`NVENC` / `QuickSync` / `AMD VCN` / `VideoToolbox` / `VAAPI` + Dual-Engine batching), or toggle **OFF (`Tuned CPU`)** for exact **Target Size** precision.
 
             ---
 
-            ### 🔐 Verify Binary Authenticity
-            You can verify that any downloaded binary was built directly from our GitHub Actions pipeline and hasn't been modified:
+            ### Verify Binary Authenticity
+            Confirm that any downloaded installer was built directly by GitHub Actions without modification:
 
             ```bash
             gh attestation verify <downloaded-binary> -R ${{ github.repository }}
@@ -186,19 +179,19 @@ jobs:
 
             ---
 
-            ### 📋 Security & Compliance Matrix
-            | Layer | Security Standard | Status |
+            ### Supply Chain & Verification
+            | Layer | Control | Status |
             | :--- | :--- | :---: |
-            | **Build Provenance** | Sigstore Cryptographic Attestation | 🔏 SLSA Level 3 |
-            | **Transparency** | Software Bill of Materials (SPDX JSON) | 📜 Included |
-            | **CI Pipeline** | StepSecurity Kernel Egress Monitoring | 🛡️ Protected |
-            | **Engine Sandbox** | SHA-256 Runtime + FFmpeg Protocol Whitelist | 🔐 Hardened |
-            | **Dependencies** | Automated `npm audit` + `cargo audit` in CI | 🛡️ 0 Known CVEs |
-            | **Workflows** | Immutable 40-Character Commit SHA Pinning | 🔒 Enforced |
+            | **Build Provenance** | Sigstore Cryptographic Attestation | SLSA Level 3 |
+            | **Transparency** | Software Bill of Materials (SPDX JSON) | Included |
+            | **CI Pipeline** | StepSecurity Kernel Egress Monitoring | Protected |
+            | **Engine Sandbox** | SHA-256 Runtime + FFmpeg Protocol Allowlist | Hardened |
+            | **Dependencies** | Automated `npm audit` + `cargo audit` in CI | 0 Known CVEs |
+            | **Workflows** | Immutable 40-Character Commit SHA Pinning | Enforced |
 
             ---
 
-            Built with ❤️ by **Akshat Rawat** using Tauri v2 + React · Proprietary Software (`All Rights Reserved`).
+            Built by **Akshat Rawat** using Tauri v2 + React · Proprietary Software (`All Rights Reserved`).
           args: ${{ matrix.args }}
 
       - name: Upload AppImage zsync files (Linux)
@@ -207,7 +200,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release upload "${{ github.ref_name }}" src-tauri/target/release/bundle/appimage/*.zsync --clobber
 
-      # 🛡️ SECURITY: Cryptographic Sigstore provenance attestation for compiled installer bundles
+      # Generate Sigstore build provenance attestations for release bundles
       - name: Attest Build Provenance (Windows)
         if: startsWith(matrix.platform, 'windows')
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2

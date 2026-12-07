@@ -9,12 +9,10 @@ homepage = "https://github.com/akshatrawat095/compress-io"
 repository = "https://github.com/akshatrawat095/compress-io"
 edition = "2021"
 
-# 👇 NEW FEATURES SECTION 👇
-# This creates the "switch" for your two versions
 [features]
-default = ["cpu"] # Default build is CPU (Safe)
+default = ["cpu"]
 cpu = []
-gpu = []          # We will turn this on manually for the Pro version
+gpu = []
 
 [lib]
 name = "universal_compressor_lib"
