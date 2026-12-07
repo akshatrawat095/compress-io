@@ -15,7 +15,7 @@ import { getReleaseNotesForVersion } from '../data/releaseNotes';
 import { openOfficialLink } from '../utils/externalLinks';
 
 const OFFICIAL_BUTTONS = [
-  { key: 'repo', label: 'GitHub', leadIcon: 'github' },
+  { key: 'repo', label: 'Source Repo', leadIcon: 'github' },
   { key: 'releases', label: 'Releases' },
   { key: 'issues', label: 'Report Issue' },
 ];
@@ -65,7 +65,7 @@ function AboutLicenseContent({ version, isDarkMode, cardClass }) {
                 className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[9.5px] font-bold transition-colors cursor-pointer ${pillBase}`}
               >
                 <Icon name="github" className="w-3 h-3" />
-                <span>GitHub</span>
+                <span>@akshatrawat095</span>
               </button>
             </div>
             <div className={`flex flex-wrap items-center gap-1.5 text-[11px] leading-snug ${isDarkMode ? 'text-[#BFC6BA]' : 'text-[#555C50]'}`}>
@@ -78,7 +78,7 @@ function AboutLicenseContent({ version, isDarkMode, cardClass }) {
                 className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[9.5px] font-bold transition-colors cursor-pointer ${pillBase}`}
               >
                 <Icon name="github" className="w-3 h-3" />
-                <span>GitHub</span>
+                <span>@ISHMEETSINGHSODHI</span>
               </button>
               <button
                 type="button"
@@ -137,7 +137,7 @@ function AboutLicenseContent({ version, isDarkMode, cardClass }) {
           </button>
         </div>
         <p className={`text-[11px] leading-relaxed ${isDarkMode ? 'text-[#BFC6BA]' : 'text-[#555C50]'}`}>
-          Copyright (c) 2026 Akshat Rawat. All Rights Reserved. Compress I/O is strictly proprietary software (not open source). Official releases are licensed solely for personal, non-commercial end-user use; copying, modifying, mirroring, reverse-engineering, or redistributing source or binaries without written permission is prohibited.
+          Copyright (c) 2026 Akshat Rawat. All Rights Reserved. Compress I/O is strictly proprietary software (not open source) across all versions and releases. Official releases are licensed solely for personal, non-commercial end-user use; copying, modifying, mirroring, reverse-engineering, or redistributing source or binaries without written permission is prohibited.
         </p>
       </div>
 
@@ -331,13 +331,12 @@ export default function ReleaseNotesModal({
                     >
                       <div className="flex flex-col gap-1.5 items-center text-center flex-none">
                         <div
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[9px] font-black tracking-[0.16em] uppercase mb-0.5 ${
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[9px] font-black tracking-[0.16em] uppercase mb-0.5 ${
                             isDarkMode
                               ? 'bg-studio-sage/15 border-studio-sage/30 text-studio-moss'
                               : 'bg-studio-sage/12 border-studio-olive/25 text-studio-forest'
                           }`}
                         >
-                          <span className="w-1.5 h-1.5 rounded-full bg-studio-sage" />
                           {releaseData.badge}
                         </div>
                         <h2
@@ -439,13 +438,12 @@ export default function ReleaseNotesModal({
                     >
                       <div className="flex flex-col gap-1.5 items-center text-center flex-none">
                         <div
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[9px] font-black tracking-[0.16em] uppercase mb-0.5 ${
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[9px] font-black tracking-[0.16em] uppercase mb-0.5 ${
                             isDarkMode
                               ? 'bg-studio-sage/15 border-studio-sage/30 text-studio-moss'
                               : 'bg-studio-sage/12 border-studio-olive/25 text-studio-forest'
                           }`}
                         >
-                          <span className="w-1.5 h-1.5 rounded-full bg-studio-sage" />
                           PROPRIETARY · ALL RIGHTS RESERVED
                         </div>
                         <h2
@@ -478,7 +476,7 @@ export default function ReleaseNotesModal({
                   onClick={onDismiss}
                   className="relative overflow-hidden group w-full py-3 rounded-xl bg-studio-forest text-[#FAF9F5] font-black text-xs uppercase tracking-widest shadow-lg shadow-studio-forest/25 transition-all hover:bg-studio-olive active:scale-[0.98] cursor-pointer"
                 >
-                  <span className="relative z-10">{activeTab === 'notes' ? 'Experience It Now' : 'Close'}</span>
+                  <span className="relative z-10">{activeTab === 'notes' ? 'Continue' : 'Close'}</span>
                 </button>
               </div>
             </div>

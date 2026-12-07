@@ -18,7 +18,7 @@ import { useFfmpegRuntime } from "./hooks/useFfmpegRuntime";
 import { useCompressionQueue } from "./hooks/useCompressionQueue";
 import { openOfficialLink } from "./utils/externalLinks";
 
-const FALLBACK_APP_VERSION = typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "0.1.64";
+const FALLBACK_APP_VERSION = typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "0.1.65";
 
 export default function App() {
   const [showIntro, setShowIntro] = useState(true);
@@ -340,6 +340,7 @@ export default function App() {
 
           <SettingsDeck
             isDarkMode={isDarkMode}
+            fileCount={queue.fileQueue.length}
             hasImages={queue.hasImages}
             hasVideos={queue.hasVideos}
             useGpu={useGpu}

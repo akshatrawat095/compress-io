@@ -9,8 +9,8 @@ use crate::probe::{
     MediaProbe,
 };
 use crate::process::{
-    absolutize_path, get_cpu_threads_for_mode, run_ffmpeg_step, run_ffmpeg_with_telemetry,
-    FfmpegRunOptions, SAFE_PROTOCOLS,
+    absolutize_path, get_cpu_threads_for_mode, is_stop_requested, run_ffmpeg_step,
+    run_ffmpeg_with_telemetry, FfmpegRunOptions, SAFE_PROTOCOLS,
 };
 
 #[derive(Deserialize, Default)]
@@ -137,6 +137,326 @@ fn build_image_quality_args(
     args
 }
 
+struct VideoEncodePlan<'a> {
+    input: &'a str,
+    output: &'a str,
+    ext: &'a str,
+    q_mode: &'a str,
+    encoder: &'a str,
+    probe: &'a MediaProbe,
+    worker_threads: usize,
+    frame_threads: usize,
+    audio_kbps: &'a str,
+    force_even_scale: bool,
+}
+
+fn build_video_encode_args(plan: &VideoEncodePlan<'_>) -> Vec<String> {
+    let is_4k = plan.probe.height >= 2160 || plan.probe.width >= 3840;
+    let (crf_val, nvenc_cq, qsv_q, amf_q, vt_q, vp9_crf) = match plan.q_mode {
+        "high" if is_4k => ("21", "25", "22", "22", "62", "26"),
+        "high" => ("19", "23", "20", "20", "68", "24"),
+        "compact" => ("29", "33", "29", "29", "45", "36"),
+        _ => ("24", "28", "24", "24", "58", "30"),
+    };
+
+    let needs_even_scale = plan.force_even_scale
+        || !plan.probe.width.is_multiple_of(2)
+        || !plan.probe.height.is_multiple_of(2);
+
+    let mut selected_audio = "aac";
+    let mut extra_args: Vec<String> = Vec::new();
+    let mut pre_input_args = vec!["-hwaccel".to_string(), "auto".to_string()];
+
+    match plan.ext {
+        "mp4" | "mkv" | "mov" | "avi" | "flv" | "ts" | "m4v" | "wmv" => {
+            let pix_fmt = if matches!(plan.encoder, "hevc_qsv" | "hevc_vaapi") {
+                "nv12"
+            } else {
+                "yuv420p"
+            };
+
+            if plan.encoder == "hevc_vaapi" {
+                pre_input_args = vec!["-vaapi_device".to_string(), "/dev/dri/renderD128".to_string()];
+                let vf = if needs_even_scale {
+                    "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=nv12,hwupload"
+                } else {
+                    "format=nv12,hwupload"
+                };
+                extra_args.extend(
+                    ["-vf", vf, "-qp", qsv_q, "-tag:v", "hvc1"]
+                        .into_iter()
+                        .map(str::to_string),
+                );
+            } else {
+                if needs_even_scale {
+                    extra_args.extend([
+                        "-vf".to_string(),
+                        "scale=trunc(iw/2)*2:trunc(ih/2)*2".to_string(),
+                    ]);
+                }
+                extra_args.extend(
+                    ["-pix_fmt", pix_fmt, "-tag:v", "hvc1"]
+                        .into_iter()
+                        .map(str::to_string),
+                );
+            }
+
+            let low_bitrate_max_k = (plan.encoder != "libx265"
+                && plan.q_mode != "high"
+                && plan.probe.bitrate_kbps > 0.0
+                && plan.probe.bitrate_kbps < 3500.0)
+                .then(|| {
+                    let factor = if plan.q_mode == "compact" { 0.75 } else { 0.90 };
+                    (plan.probe.bitrate_kbps * factor).max(80.0).floor()
+                });
+
+            match plan.encoder {
+                "hevc_nvenc" => {
+                    let nv_preset = if plan.q_mode == "high" { "p5" } else { "p4" };
+                    extra_args.extend(
+                        [
+                            "-preset",
+                            nv_preset,
+                            "-tune",
+                            "hq",
+                            "-rc",
+                            "vbr",
+                            "-cq",
+                            nvenc_cq,
+                            "-b:v",
+                            "0",
+                            "-spatial-aq",
+                            "1",
+                        ]
+                        .into_iter()
+                        .map(str::to_string),
+                    );
+                }
+                "hevc_videotoolbox" => {
+                    if let Some(max_k) = low_bitrate_max_k {
+                        extra_args.extend([
+                            "-b:v".to_string(),
+                            format!("{}k", max_k),
+                            "-maxrate".to_string(),
+                            format!("{}k", max_k),
+                        ]);
+                    } else {
+                        extra_args.extend(["-q:v".to_string(), vt_q.to_string()]);
+                    }
+                }
+                "hevc_qsv" => {
+                    let qsv_preset = if plan.q_mode == "high" { "medium" } else { "faster" };
+                    extra_args.extend(
+                        ["-preset", qsv_preset, "-global_quality", qsv_q]
+                            .into_iter()
+                            .map(str::to_string),
+                    );
+                    if plan.q_mode != "compact" {
+                        extra_args.extend(["-look_ahead_depth".to_string(), "20".to_string()]);
+                    }
+                }
+                "hevc_amf" => {
+                    let amf_quality = if plan.q_mode == "compact" { "balanced" } else { "quality" };
+                    extra_args.extend(
+                        [
+                            "-quality",
+                            amf_quality,
+                            "-rc",
+                            "qvbr",
+                            "-qvbr_quality_level",
+                            amf_q,
+                        ]
+                        .into_iter()
+                        .map(str::to_string),
+                    );
+                }
+                "libx265" => {
+                    let x265_preset = if plan.q_mode == "high" && !is_4k {
+                        "fast"
+                    } else {
+                        "faster"
+                    };
+                    extra_args.extend([
+                        "-preset".to_string(),
+                        x265_preset.to_string(),
+                        "-crf".to_string(),
+                        crf_val.to_string(),
+                        "-x265-params".to_string(),
+                        format!(
+                            "no-sao=1:pools={}:frame-threads={}",
+                            plan.worker_threads, plan.frame_threads
+                        ),
+                    ]);
+                }
+                _ => {}
+            }
+
+            if plan.encoder != "hevc_videotoolbox" {
+                if let Some(max_k) = low_bitrate_max_k {
+                    extra_args.extend([
+                        "-maxrate".to_string(),
+                        format!("{}k", max_k),
+                        "-bufsize".to_string(),
+                        format!("{}k", max_k * 2.0),
+                    ]);
+                }
+            }
+        }
+        "webm" => {
+            selected_audio = "libopus";
+            let cpu_used = if plan.q_mode == "high" { "2" } else { "4" };
+            extra_args.extend(
+                ["-b:v", "0", "-crf", vp9_crf, "-row-mt", "1", "-cpu-used", cpu_used]
+                    .into_iter()
+                    .map(str::to_string),
+            );
+        }
+        "ogv" => {
+            selected_audio = "libvorbis";
+            let q_theora = match plan.q_mode {
+                "high" => "8",
+                "compact" => "4",
+                _ => "6",
+            };
+            extra_args.extend(["-q:v".to_string(), q_theora.to_string()]);
+        }
+        _ => {}
+    }
+
+    let mut args = pre_input_args;
+    args.extend([
+        "-threads".to_string(),
+        plan.worker_threads.to_string(),
+        "-protocol_whitelist".to_string(),
+        SAFE_PROTOCOLS.to_string(),
+        "-i".to_string(),
+        plan.input.to_string(),
+        "-c:v".to_string(),
+        plan.encoder.to_string(),
+    ]);
+    args.extend(extra_args);
+
+    push_audio_and_container_flags(
+        &mut args,
+        plan.probe.has_audio,
+        selected_audio,
+        plan.audio_kbps,
+        matches!(plan.ext, "mp4" | "mov" | "m4v"),
+    );
+    args.push("-y".to_string());
+    args.push(plan.output.to_string());
+    args
+}
+
+struct TwoPassTargetPlan<'a> {
+    input: &'a str,
+    output: &'a str,
+    encoder: &'a str,
+    bitrate: &'a str,
+    audio_kbps: &'a str,
+    duration: f64,
+    has_audio: bool,
+    is_webm: bool,
+    is_faststart_mp4: bool,
+    force_even_scale: bool,
+    worker_threads: usize,
+    frame_threads: usize,
+    perf_mode: &'a str,
+    job_id: &'a str,
+}
+
+async fn run_two_pass_video_target(
+    app: &AppHandle,
+    plan: &TwoPassTargetPlan<'_>,
+) -> Result<(), String> {
+    let ts = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis();
+    let temp_pass_dir: PathBuf = app
+        .path()
+        .temp_dir()
+        .map_err(|e| e.to_string())?
+        .join(format!("compress_2pass_{}", ts));
+    std::fs::create_dir_all(&temp_pass_dir).map_err(|e| e.to_string())?;
+
+    let mut args1 = build_target_pass_args(
+        plan.worker_threads,
+        plan.frame_threads,
+        plan.input,
+        plan.encoder,
+        plan.bitrate,
+        plan.is_webm,
+        1,
+    );
+    if plan.force_even_scale {
+        args1.extend(["-vf".to_string(), "scale=trunc(iw/2)*2:trunc(ih/2)*2".to_string()]);
+    }
+    args1.extend(["-an".to_string(), "-f".to_string(), "null".to_string()]);
+    #[cfg(target_os = "windows")]
+    args1.push("NUL".to_string());
+    #[cfg(not(target_os = "windows"))]
+    args1.push("/dev/null".to_string());
+
+    if let Err(e) = run_ffmpeg_with_telemetry(
+        app,
+        args1,
+        FfmpegRunOptions {
+            pass: 1,
+            total_passes: 2,
+            known_duration: Some(plan.duration),
+            work_dir: Some(&temp_pass_dir),
+            perf_mode: plan.perf_mode,
+            job_id: plan.job_id,
+            error_prefix: "Pass 1 failed",
+        },
+    )
+    .await
+    {
+        let _ = std::fs::remove_dir_all(&temp_pass_dir);
+        return Err(e);
+    }
+
+    let mut args2 = build_target_pass_args(
+        plan.worker_threads,
+        plan.frame_threads,
+        plan.input,
+        plan.encoder,
+        plan.bitrate,
+        plan.is_webm,
+        2,
+    );
+    if plan.force_even_scale {
+        args2.extend(["-vf".to_string(), "scale=trunc(iw/2)*2:trunc(ih/2)*2".to_string()]);
+    }
+    let audio_codec = if plan.is_webm { "libopus" } else { "aac" };
+    push_audio_and_container_flags(
+        &mut args2,
+        plan.has_audio,
+        audio_codec,
+        plan.audio_kbps,
+        plan.is_faststart_mp4,
+    );
+    args2.push(plan.output.to_string());
+
+    let pass2_res = run_ffmpeg_with_telemetry(
+        app,
+        args2,
+        FfmpegRunOptions {
+            pass: 2,
+            total_passes: 2,
+            known_duration: Some(plan.duration),
+            work_dir: Some(&temp_pass_dir),
+            perf_mode: plan.perf_mode,
+            job_id: plan.job_id,
+            error_prefix: "Pass 2 failed",
+        },
+    )
+    .await;
+    let _ = std::fs::remove_dir_all(&temp_pass_dir);
+    pass2_res
+}
+
 #[tauri::command]
 pub async fn compress_video(
     app: AppHandle,
@@ -145,8 +465,7 @@ pub async fn compress_video(
     output: String,
     options: Option<VideoEncodeOptions>,
 ) -> Result<(), String> {
-    let input_path = Path::new(&input);
-    if !input_path.exists() {
+    if !Path::new(&input).exists() {
         return Err("Input file not found".to_string());
     }
 
@@ -172,11 +491,10 @@ pub async fn compress_video(
         .unwrap_or("")
         .to_lowercase();
 
-    let (crf_val, nvenc_cq, qsv_q, amf_q, vt_q, vp9_crf, base_audio_kbps) = match q_mode {
-        "high" if is_4k => ("21", "25", "22", "22", "62", "26", "192k"),
-        "high" => ("19", "23", "20", "20", "68", "24", "192k"),
-        "compact" => ("29", "33", "29", "29", "45", "36", "96k"),
-        _ => ("24", "28", "24", "24", "58", "30", "128k"),
+    let base_audio_kbps = match q_mode {
+        "high" => "192k",
+        "compact" => "96k",
+        _ => "128k",
     };
     let audio_kbps = if probe.bitrate_kbps > 0.0 && probe.bitrate_kbps < 1000.0 {
         "96k"
@@ -218,189 +536,36 @@ pub async fn compress_video(
         .await;
     }
 
-    let mut selected_encoder = "libx265";
-    let mut selected_audio = "aac";
-    let mut extra_args: Vec<String> = Vec::new();
-    let mut pre_input_args = vec!["-hwaccel".to_string(), "auto".to_string()];
+    let is_hevc_container = matches!(
+        ext.as_str(),
+        "mp4" | "mkv" | "mov" | "avi" | "flv" | "ts" | "m4v" | "wmv"
+    );
+    let mut selected_encoder = match ext.as_str() {
+        "webm" => "libvpx-vp9",
+        "ogv" => "libtheora",
+        _ => "libx265",
+    };
 
-    match ext.as_str() {
-        "mp4" | "mkv" | "mov" | "avi" | "flv" | "ts" | "m4v" | "wmv" => {
-            if opts.auto_gpu {
-                if let Some(gpu_enc) = select_gpu_hevc_encoder(&app, &cache).await {
-                    selected_encoder = gpu_enc;
-                }
-            }
-
-            let pix_fmt = if matches!(selected_encoder, "hevc_qsv" | "hevc_vaapi") {
-                "nv12"
-            } else {
-                "yuv420p"
-            };
-
-            if selected_encoder == "hevc_vaapi" {
-                pre_input_args = vec!["-vaapi_device".to_string(), "/dev/dri/renderD128".to_string()];
-                extra_args.extend(
-                    ["-vf", "format=nv12,hwupload", "-qp", qsv_q, "-tag:v", "hvc1"]
-                        .into_iter()
-                        .map(str::to_string),
-                );
-            } else {
-                extra_args.extend(
-                    ["-pix_fmt", pix_fmt, "-tag:v", "hvc1"]
-                        .into_iter()
-                        .map(str::to_string),
-                );
-            }
-
-            let low_bitrate_max_k = (selected_encoder != "libx265"
-                && q_mode != "high"
-                && probe.bitrate_kbps > 0.0
-                && probe.bitrate_kbps < 3500.0)
-                .then(|| {
-                    let factor = if q_mode == "compact" { 0.75 } else { 0.90 };
-                    (probe.bitrate_kbps * factor).max(80.0).floor()
-                });
-
-            match selected_encoder {
-                "hevc_nvenc" => {
-                    let nv_preset = if q_mode == "high" { "p5" } else { "p4" };
-                    extra_args.extend(
-                        [
-                            "-preset",
-                            nv_preset,
-                            "-tune",
-                            "hq",
-                            "-rc",
-                            "vbr",
-                            "-cq",
-                            nvenc_cq,
-                            "-b:v",
-                            "0",
-                            "-spatial-aq",
-                            "1",
-                        ]
-                        .into_iter()
-                        .map(str::to_string),
-                    );
-                }
-                "hevc_videotoolbox" => {
-                    if let Some(max_k) = low_bitrate_max_k {
-                        extra_args.extend([
-                            "-b:v".to_string(),
-                            format!("{}k", max_k),
-                            "-maxrate".to_string(),
-                            format!("{}k", max_k),
-                        ]);
-                    } else {
-                        extra_args.extend(["-q:v".to_string(), vt_q.to_string()]);
-                    }
-                }
-                "hevc_qsv" => {
-                    let qsv_preset = if q_mode == "high" { "medium" } else { "faster" };
-                    extra_args.extend(
-                        ["-preset", qsv_preset, "-global_quality", qsv_q]
-                            .into_iter()
-                            .map(str::to_string),
-                    );
-                    if q_mode != "compact" {
-                        extra_args.extend(["-look_ahead_depth".to_string(), "20".to_string()]);
-                    }
-                }
-                "hevc_amf" => {
-                    let amf_quality = if q_mode == "compact" { "balanced" } else { "quality" };
-                    extra_args.extend(
-                        [
-                            "-quality",
-                            amf_quality,
-                            "-rc",
-                            "qvbr",
-                            "-qvbr_quality_level",
-                            amf_q,
-                        ]
-                        .into_iter()
-                        .map(str::to_string),
-                    );
-                }
-                "libx265" => {
-                    let x265_preset = if q_mode == "high" && !is_4k {
-                        "fast"
-                    } else {
-                        "faster"
-                    };
-                    extra_args.extend([
-                        "-preset".to_string(),
-                        x265_preset.to_string(),
-                        "-crf".to_string(),
-                        crf_val.to_string(),
-                        "-x265-params".to_string(),
-                        format!(
-                            "no-sao=1:pools={}:frame-threads={}",
-                            worker_threads, frame_threads
-                        ),
-                    ]);
-                }
-                _ => {}
-            }
-
-            // Cap maxrate on already low-bitrate clips so GPU VBR never expands file size.
-            if selected_encoder != "hevc_videotoolbox" {
-                if let Some(max_k) = low_bitrate_max_k {
-                    extra_args.extend([
-                        "-maxrate".to_string(),
-                        format!("{}k", max_k),
-                        "-bufsize".to_string(),
-                        format!("{}k", max_k * 2.0),
-                    ]);
-                }
-            }
+    if is_hevc_container && opts.auto_gpu {
+        if let Some(gpu_enc) = select_gpu_hevc_encoder(&app, &cache).await {
+            selected_encoder = gpu_enc;
         }
-        "webm" => {
-            selected_encoder = "libvpx-vp9";
-            selected_audio = "libopus";
-            let cpu_used = if q_mode == "high" { "2" } else { "4" };
-            extra_args.extend(
-                ["-b:v", "0", "-crf", vp9_crf, "-row-mt", "1", "-cpu-used", cpu_used]
-                    .into_iter()
-                    .map(str::to_string),
-            );
-        }
-        "ogv" => {
-            selected_encoder = "libtheora";
-            selected_audio = "libvorbis";
-            let q_theora = match q_mode {
-                "high" => "8",
-                "compact" => "4",
-                _ => "6",
-            };
-            extra_args.extend(["-q:v".to_string(), q_theora.to_string()]);
-        }
-        _ => {}
     }
 
-    let mut args = pre_input_args;
-    args.extend([
-        "-threads".to_string(),
-        worker_threads.to_string(),
-        "-protocol_whitelist".to_string(),
-        SAFE_PROTOCOLS.to_string(),
-        "-i".to_string(),
-        input,
-        "-c:v".to_string(),
-        selected_encoder.to_string(),
-    ]);
-    args.extend(extra_args);
-
-    push_audio_and_container_flags(
-        &mut args,
-        probe.has_audio,
-        selected_audio,
+    let args = build_video_encode_args(&VideoEncodePlan {
+        input: &input,
+        output: &output,
+        ext: &ext,
+        q_mode,
+        encoder: selected_encoder,
+        probe: &probe,
+        worker_threads,
+        frame_threads,
         audio_kbps,
-        matches!(ext.as_str(), "mp4" | "mov" | "m4v"),
-    );
-    args.push("-y".to_string());
-    args.push(output);
+        force_even_scale: false,
+    });
 
-    run_ffmpeg_with_telemetry(
+    let first_res = run_ffmpeg_with_telemetry(
         &app,
         args,
         FfmpegRunOptions {
@@ -413,7 +578,42 @@ pub async fn compress_video(
             error_prefix: "Error",
         },
     )
-    .await
+    .await;
+
+    if let Err(err) = first_res {
+        if is_stop_requested() || !is_hevc_container {
+            return Err(err);
+        }
+        // Fallback to CPU libx265 with even dimension padding if hardware encode or odd pixels fail.
+        let fallback_args = build_video_encode_args(&VideoEncodePlan {
+            input: &input,
+            output: &output,
+            ext: &ext,
+            q_mode,
+            encoder: "libx265",
+            probe: &probe,
+            worker_threads,
+            frame_threads,
+            audio_kbps,
+            force_even_scale: true,
+        });
+        return run_ffmpeg_with_telemetry(
+            &app,
+            fallback_args,
+            FfmpegRunOptions {
+                pass: 1,
+                total_passes: 1,
+                known_duration,
+                work_dir: None,
+                perf_mode: p_mode,
+                job_id: jid,
+                error_prefix: "Error",
+            },
+        )
+        .await;
+    }
+
+    Ok(())
 }
 
 #[tauri::command]
@@ -468,101 +668,19 @@ pub async fn compress_video_target_size(
     let is_faststart_mp4 = matches!(ext.as_str(), "mp4" | "mov" | "m4v");
     let (worker_threads, frame_threads) = get_cpu_threads_for_mode(p_mode, is_4k);
 
-    let mut selected_encoder = if is_webm { "libvpx-vp9" } else { "libx265" };
-    let mut use_two_pass = true;
-
+    let mut gpu_encoder: Option<&'static str> = None;
     if opts.auto_gpu && !is_webm {
         if let Some(gpu_enc) = select_gpu_hevc_encoder(&app, &cache).await {
             if gpu_enc != "hevc_vaapi" {
-                selected_encoder = gpu_enc;
-                use_two_pass = false;
+                gpu_encoder = Some(gpu_enc);
             }
         }
     }
 
     let audio_kbps_str = format!("{}k", audio_bitrate_kbps as u32);
-    if use_two_pass {
-        let ts = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_millis();
-        let temp_pass_dir: PathBuf = app
-            .path()
-            .temp_dir()
-            .map_err(|e| e.to_string())?
-            .join(format!("compress_2pass_{}", ts));
-        std::fs::create_dir_all(&temp_pass_dir).map_err(|e| e.to_string())?;
+    let cpu_encoder = if is_webm { "libvpx-vp9" } else { "libx265" };
 
-        let mut args1 = build_target_pass_args(
-            worker_threads,
-            frame_threads,
-            &abs_input,
-            selected_encoder,
-            &bitrate_str,
-            is_webm,
-            1,
-        );
-        args1.extend(["-an".to_string(), "-f".to_string(), "null".to_string()]);
-        #[cfg(target_os = "windows")]
-        args1.push("NUL".to_string());
-        #[cfg(not(target_os = "windows"))]
-        args1.push("/dev/null".to_string());
-
-        if let Err(e) = run_ffmpeg_with_telemetry(
-            &app,
-            args1,
-            FfmpegRunOptions {
-                pass: 1,
-                total_passes: 2,
-                known_duration: Some(duration),
-                work_dir: Some(&temp_pass_dir),
-                perf_mode: p_mode,
-                job_id: jid,
-                error_prefix: "Pass 1 failed",
-            },
-        )
-        .await
-        {
-            let _ = std::fs::remove_dir_all(&temp_pass_dir);
-            return Err(e);
-        }
-
-        let mut args2 = build_target_pass_args(
-            worker_threads,
-            frame_threads,
-            &abs_input,
-            selected_encoder,
-            &bitrate_str,
-            is_webm,
-            2,
-        );
-        let audio_codec = if is_webm { "libopus" } else { "aac" };
-        push_audio_and_container_flags(
-            &mut args2,
-            probe.has_audio,
-            audio_codec,
-            &audio_kbps_str,
-            is_faststart_mp4,
-        );
-        args2.push(abs_output);
-
-        let pass2_res = run_ffmpeg_with_telemetry(
-            &app,
-            args2,
-            FfmpegRunOptions {
-                pass: 2,
-                total_passes: 2,
-                known_duration: Some(duration),
-                work_dir: Some(&temp_pass_dir),
-                perf_mode: p_mode,
-                job_id: jid,
-                error_prefix: "Pass 2 failed",
-            },
-        )
-        .await;
-        let _ = std::fs::remove_dir_all(&temp_pass_dir);
-        pass2_res?;
-    } else {
+    if let Some(selected_encoder) = gpu_encoder {
         let pix_fmt = if selected_encoder == "hevc_qsv" {
             "nv12"
         } else {
@@ -577,7 +695,7 @@ pub async fn compress_video_target_size(
             "-protocol_whitelist".to_string(),
             SAFE_PROTOCOLS.to_string(),
             "-i".to_string(),
-            abs_input,
+            abs_input.clone(),
             "-c:v".to_string(),
             selected_encoder.to_string(),
             "-pix_fmt".to_string(),
@@ -587,7 +705,7 @@ pub async fn compress_video_target_size(
             "-b:v".to_string(),
             bitrate_str.clone(),
             "-maxrate".to_string(),
-            bitrate_str,
+            bitrate_str.clone(),
             "-bufsize".to_string(),
             format!("{}k", target_video_bitrate_kbps.floor() * 2.0),
         ];
@@ -598,9 +716,9 @@ pub async fn compress_video_target_size(
             &audio_kbps_str,
             is_faststart_mp4,
         );
-        args.push(abs_output);
+        args.push(abs_output.clone());
 
-        run_ffmpeg_with_telemetry(
+        let gpu_res = run_ffmpeg_with_telemetry(
             &app,
             args,
             FfmpegRunOptions {
@@ -613,10 +731,33 @@ pub async fn compress_video_target_size(
                 error_prefix: "GPU encode failed",
             },
         )
-        .await?;
+        .await;
+
+        if gpu_res.is_ok() || is_stop_requested() {
+            return gpu_res;
+        }
     }
 
-    Ok(())
+    run_two_pass_video_target(
+        &app,
+        &TwoPassTargetPlan {
+            input: &abs_input,
+            output: &abs_output,
+            encoder: cpu_encoder,
+            bitrate: &bitrate_str,
+            audio_kbps: &audio_kbps_str,
+            duration,
+            has_audio: probe.has_audio,
+            is_webm,
+            is_faststart_mp4,
+            force_even_scale: !probe.width.is_multiple_of(2) || !probe.height.is_multiple_of(2),
+            worker_threads,
+            frame_threads,
+            perf_mode: p_mode,
+            job_id: jid,
+        },
+    )
+    .await
 }
 
 #[tauri::command]

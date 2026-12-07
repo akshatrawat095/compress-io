@@ -41,14 +41,14 @@ jobs:
           body: |
             ## Compress I/O ${{ github.ref_name }}
 
-            > **In-app proprietary licensing, collaborator attribution, smoother UI transitions, and core optimizations.**
+            > **Cancellation fixes, automatic CPU fallback, clearer errors, and UI cleanup.**
 
             ---
 
             ### What's New
-            - **In-App License & Collaborator Attribution:** Added a dedicated `About & License` view with proprietary copyright terms, third-party engine notices, and official GitHub links — shaped by collaborator **Ishmeet Singh Sodhi** ([GitHub](https://github.com/ISHMEETSINGHSODHI) · [X (@IshmeetSingh_1)](https://x.com/IshmeetSingh_1))'s idea to surface licensing clearly inside the app.
-            - **UI Transitions & Styling:** Upgraded modal tab switching with smooth pill motion, theme-aware GitHub and License vector icons across Light and Dark modes, and balanced centered footer attribution.
-            - **Optimizations, Metadata & Stability Fixes:** Standardized proprietary package/installer metadata across manifests, improved startup responsiveness, and applied bug fixes across Windows, macOS, and Linux.
+            - **Job Cancellation & CPU Fallback:** Stopping an active compression job resets queued items cleanly without raising an error popup. Hardware encoder failures on odd dimensions or unsupported streams now fall back automatically to CPU `libx265` with even `mod 2` scaling.
+            - **Clearer Errors & Pipeline Refactor:** Rewrote compression, updater, and runtime setup messages in plain language, removed unused UI components and legacy enhancement code, split the Rust backend into `process`, `probe`, and `compress` modules, and extracted `useCompressionQueue`.
+            - **UI & License Scope Updates:** Removed decorative dots and promotional copy across dialogs, simplified repository/social links in `About & License` for **Akshat Rawat** and collaborator **Ishmeet Singh Sodhi**, and clarified that proprietary terms apply across all past, current, and future versions.
 
             ---
 
@@ -78,7 +78,9 @@ jobs:
 
             ---
 
-            Built by **Akshat Rawat** using Tauri v2 + React · Proprietary Software (`All Rights Reserved`).
+            Built by **Akshat Rawat** using Tauri v2 + React.
+
+            > **License:** Compress I/O is proprietary, closed-source software (`Copyright (c) 2026 Akshat Rawat. All Rights Reserved.`) — **NOT open source**. Installers are provided strictly for personal, non-commercial end-user use only across all versions and releases. See [LICENSE](https://github.com/akshatrawat095/compress-io/blob/main/LICENSE) for full terms.
 
   # Step 2: Build for each platform and upload to the release created above
   build:
@@ -154,14 +156,14 @@ jobs:
           releaseBody: |
             ## Compress I/O ${{ github.ref_name }}
 
-            > **In-app proprietary licensing, collaborator attribution, smoother UI transitions, and core optimizations.**
+            > **Cancellation fixes, automatic CPU fallback, clearer errors, and UI cleanup.**
 
             ---
 
             ### What's New
-            - **In-App License & Collaborator Attribution:** Added a dedicated `About & License` view with proprietary copyright terms, third-party engine notices, and official GitHub links — shaped by collaborator **Ishmeet Singh Sodhi** ([GitHub](https://github.com/ISHMEETSINGHSODHI) · [X (@IshmeetSingh_1)](https://x.com/IshmeetSingh_1))'s idea to surface licensing clearly inside the app.
-            - **UI Transitions & Styling:** Upgraded modal tab switching with smooth pill motion, theme-aware GitHub and License vector icons across Light and Dark modes, and balanced centered footer attribution.
-            - **Optimizations, Metadata & Stability Fixes:** Standardized proprietary package/installer metadata across manifests, improved startup responsiveness, and applied bug fixes across Windows, macOS, and Linux.
+            - **Job Cancellation & CPU Fallback:** Stopping an active compression job resets queued items cleanly without raising an error popup. Hardware encoder failures on odd dimensions or unsupported streams now fall back automatically to CPU `libx265` with even `mod 2` scaling.
+            - **Clearer Errors & Pipeline Refactor:** Rewrote compression, updater, and runtime setup messages in plain language, removed unused UI components and legacy enhancement code, split the Rust backend into `process`, `probe`, and `compress` modules, and extracted `useCompressionQueue`.
+            - **UI & License Scope Updates:** Removed decorative dots and promotional copy across dialogs, simplified repository/social links in `About & License` for **Akshat Rawat** and collaborator **Ishmeet Singh Sodhi**, and clarified that proprietary terms apply across all past, current, and future versions.
 
             ---
 
@@ -191,7 +193,9 @@ jobs:
 
             ---
 
-            Built by **Akshat Rawat** using Tauri v2 + React · Proprietary Software (`All Rights Reserved`).
+            Built by **Akshat Rawat** using Tauri v2 + React.
+
+            > **License:** Compress I/O is proprietary, closed-source software (`Copyright (c) 2026 Akshat Rawat. All Rights Reserved.`) — **NOT open source**. Installers are provided strictly for personal, non-commercial end-user use only across all versions and releases. See [LICENSE](https://github.com/akshatrawat095/compress-io/blob/main/LICENSE) for full terms.
           args: ${{ matrix.args }}
 
       - name: Upload AppImage zsync files (Linux)

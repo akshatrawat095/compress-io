@@ -2,7 +2,7 @@
 
 > [!IMPORTANT]
 > **Proprietary & Closed-Source Software:** **Compress I/O** is **NOT open source**.
-> All source code, designs, scripts, assets, and documentation in this repository are protected under [LICENSE](LICENSE) (`Copyright (c) 2026 Akshat Rawat. All Rights Reserved.`).
+> All source code, designs, scripts, assets, and documentation across every past, current, and future version, release, tag, and commit in this repository are protected under [LICENSE](LICENSE) (`Copyright (c) 2026 Akshat Rawat. All Rights Reserved.`).
 > Viewing or forking this repository on GitHub does **not** grant permission to clone for use, build, modify, copy, or redistribute the codebase without explicit prior written permission from Akshat Rawat.
 
 Thank you for using **Compress I/O**. While the codebase is closed-source, feedback and bug reports help improve official releases.
@@ -17,7 +17,7 @@ Before opening an issue:
 
 When reporting a non-security bug, please include:
 - Your operating system and architecture (Windows x64/ARM64, macOS Apple Silicon, Linux x64/ARM64).
-- Compress I/O version (shown in the top bar badge, e.g., `v0.1.64`).
+- Compress I/O version (shown in the top bar badge, e.g., `v0.1.65`).
 - Clear steps to reproduce and the error message shown in the UI.
 
 ---

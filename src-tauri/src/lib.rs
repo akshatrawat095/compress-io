@@ -10,7 +10,7 @@ use std::sync::Mutex;
 use tauri::{State, WindowEvent};
 
 use probe::EncoderCache;
-use process::kill_active_ffmpeg;
+use process::{clear_stop_requested, kill_active_ffmpeg};
 
 struct StartupFilesState(Mutex<Vec<String>>);
 
@@ -18,6 +18,11 @@ struct StartupFilesState(Mutex<Vec<String>>);
 fn take_startup_files(state: State<'_, StartupFilesState>) -> Vec<String> {
     let mut guard = state.0.lock().unwrap();
     std::mem::take(&mut *guard)
+}
+
+#[tauri::command]
+fn clear_stop_flag() {
+    clear_stop_requested();
 }
 
 #[tauri::command]
@@ -93,6 +98,7 @@ pub fn run() {
             compress::compress_video,
             compress::compress_image,
             compress::compress_audio,
+            clear_stop_flag,
             stop_job,
             read_file_bytes,
             get_file_size,

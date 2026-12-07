@@ -2,7 +2,7 @@
 
 [package]
 name = "compress-io-setup"
-version = "0.1.64"
+version = "0.1.65"
 description = "Compress I/O Windows Custom Installer"
 authors = ["Akshat Rawat"]
 license-file = "../../LICENSE"

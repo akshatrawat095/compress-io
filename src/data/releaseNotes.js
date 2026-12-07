@@ -1,36 +1,57 @@
 /**
- * Structured post-install / post-update highlights keyed by application SemVer.
- * Used when the app launches cleanly from an installer build or when no GitHub
- * Markdown release body was cached by the in-app updater.
+ * Structured release highlights keyed by SemVer for offline/fresh installer launches
+ * when no GitHub release markdown was cached by the updater.
  */
-const STUDIO_ARCH_HIGHLIGHTS = [
+const RUNTIME_PACKAGING_HIGHLIGHTS = [
   {
     icon: 'download',
-    title: 'Custom Frameless Windows Installer',
-    desc: 'Next-gen WebView2 setup with custom folder picker, live disk space check, atomic rollback, UAC elevation, and clean Uninstall.',
+    title: 'Custom Windows Installer',
+    desc: 'Includes custom install path selection, disk space checks, clean rollback on failure, and full Uninstall support.',
   },
   {
     icon: 'cpu',
-    title: 'Self-Contained AppImage & Multi-Arch ARM64',
-    desc: 'Linux AppImage packages verified FFmpeg offline with zsync delta updates alongside native Windows (x64 & ARM64), macOS, and Linux builds.',
+    title: 'Self-Contained AppImage & ARM64 Builds',
+    desc: 'Linux AppImage bundles verified FFmpeg with zsync delta updates alongside Windows (x64 & ARM64), macOS, and Linux packages.',
   },
   {
     icon: 'zap',
-    title: 'Offline-Ready Verified Engine Cache',
-    desc: 'Downloads SHA-256-verified FFmpeg once on lightweight builds without locking startup when offline, keeping updates ~87% smaller.',
+    title: 'Cached Verified FFmpeg Runtime',
+    desc: 'Downloads SHA-256-verified FFmpeg once on first launch so app installers and updates stay compact.',
   },
   {
     icon: 'sparkles',
-    title: 'Quiet Auto-Updater & Explorer Integration',
-    desc: 'Silent background staging with header pill, post-install What\'s New notes, and Windows Explorer right-click queuing.',
+    title: 'Background Updater & Explorer Menu',
+    desc: 'Stages signed updates quietly in the background and adds Windows Explorer right-click file queuing.',
   },
 ];
 
 const CURRENT_RELEASE_HIGHLIGHTS = [
   {
+    icon: 'zap',
+    title: 'Clean Cancellation & CPU Fallback',
+    desc: 'Stopping an active job resets queued files without showing an error dialog, and failed GPU encodes fall back automatically to CPU libx265 with even-dimension scaling.',
+  },
+  {
+    icon: 'cpu',
+    title: 'Clearer Errors & Code Modularization',
+    desc: 'Replaced technical jargon in compression, updater, and engine setup dialogs with plain messages, removed unused components, and modularized the Rust/React pipeline.',
+  },
+  {
     icon: 'license',
-    title: 'In-App License & Collaborator Attribution',
-    desc: 'Added a built-in About & License view with proprietary usage terms and official GitHub links — shaped by collaborator Ishmeet Singh Sodhi\'s in-app licensing idea.',
+    title: 'UI Cleanup & License Scope',
+    desc: 'Removed decorative dots and duplicate links across modals, updated labels for Akshat Rawat and collaborator Ishmeet Singh Sodhi, and clarified proprietary scope across all versions.',
+    linkKey: 'ishmeet',
+    linkLabel: 'Ishmeet Singh Sodhi',
+    socialKey: 'ishmeetX',
+    socialLabel: '@IshmeetSingh_1',
+  },
+];
+
+const V0_1_64_HIGHLIGHTS = [
+  {
+    icon: 'license',
+    title: 'About & License Tab',
+    desc: 'Added an in-app About & License view covering proprietary usage terms, third-party notices, and repository links — suggested by collaborator Ishmeet Singh Sodhi.',
     linkKey: 'ishmeet',
     linkLabel: 'Ishmeet Singh Sodhi',
     socialKey: 'ishmeetX',
@@ -38,65 +59,69 @@ const CURRENT_RELEASE_HIGHLIGHTS = [
   },
   {
     icon: 'sparkles',
-    title: 'Smooth Transitions & Botanical UI Polish',
-    desc: 'Refined tab switching with spring-driven pill motion, theme-aware GitHub and License vector icons, and a clean centered dashboard footer.',
+    title: 'Modal Tabs & Footer Layout',
+    desc: 'Updated tab transitions, added Light and Dark theme support for GitHub and License icons, and centered the dashboard footer.',
   },
   {
     icon: 'zap',
-    title: 'Under-the-Hood Optimizations & Fixes',
-    desc: 'Tightened proprietary package metadata, refreshed documentation and release automation, and tuned general responsiveness and bug fixes.',
+    title: 'Package Metadata Updates',
+    desc: 'Standardized proprietary copyright and publisher fields across the app and Windows installer manifests.',
   },
 ];
 
 export const RELEASE_NOTES_BY_VERSION = {
-  '0.1.64': {
-    badge: 'Release v0.1.64',
-    headlineTop: 'Refined Studio.',
-    headlineAccent: 'Every Detail Tuned.',
+  '0.1.65': {
+    badge: 'What\'s New',
+    headlineTop: 'Release',
+    headlineAccent: 'v0.1.65',
     subtitle:
-      'In-app proprietary licensing, collaborator attribution, fluid transitions, and core stability optimizations.',
+      'Cancellation fixes, automatic GPU-to-CPU fallback, clearer errors, UI cleanup, and updated license scope.',
     highlights: CURRENT_RELEASE_HIGHLIGHTS,
   },
-  '0.1.63': {
-    badge: 'Release v0.1.63',
-    headlineTop: 'Offline Ready.',
-    headlineAccent: 'Everywhere You Build.',
+  '0.1.64': {
+    badge: 'v0.1.64',
+    headlineTop: 'Release',
+    headlineAccent: 'v0.1.64',
     subtitle:
-      'Self-contained offline Linux AppImage with zsync updates, graceful offline startup, and native multi-arch performance.',
-    highlights: STUDIO_ARCH_HIGHLIGHTS,
+      'In-app proprietary licensing, collaborator attribution, modal styling updates, and package metadata.',
+    highlights: V0_1_64_HIGHLIGHTS,
+  },
+  '0.1.63': {
+    badge: 'v0.1.63',
+    headlineTop: 'Offline Linux &',
+    headlineAccent: 'Multi-Arch Builds',
+    subtitle:
+      'Self-contained Linux AppImage with zsync delta updates and native Windows, macOS, and Linux packages.',
+    highlights: RUNTIME_PACKAGING_HIGHLIGHTS,
   },
   '0.1.62': {
-    badge: 'Release v0.1.62',
-    headlineTop: 'Next-Gen',
-    headlineAccent: 'Studio Architecture.',
+    badge: 'v0.1.62',
+    headlineTop: 'Windows Setup &',
+    headlineAccent: 'ARM64 Support',
     subtitle:
-      'Engineered for native ARM64 & x64 speed, ~87% smaller updates, and a custom zero-bloat Windows setup.',
-    highlights: STUDIO_ARCH_HIGHLIGHTS,
+      'Added native ARM64 builds, smaller update payloads, and a custom Windows installer.',
+    highlights: RUNTIME_PACKAGING_HIGHLIGHTS,
   },
   '0.1.61': {
-    badge: 'Release v0.1.61',
-    headlineTop: 'Next-Gen',
-    headlineAccent: 'Studio Architecture.',
+    badge: 'v0.1.61',
+    headlineTop: 'Windows Setup &',
+    headlineAccent: 'ARM64 Support',
     subtitle:
-      'Engineered for native ARM64 & x64 speed, ~87% smaller updates, and a custom zero-bloat Windows setup.',
-    highlights: STUDIO_ARCH_HIGHLIGHTS,
+      'Added native ARM64 builds, smaller update payloads, and a custom Windows installer.',
+    highlights: RUNTIME_PACKAGING_HIGHLIGHTS,
   },
   '0.1.60': {
-    badge: 'Release v0.1.60',
-    headlineTop: 'Next-Gen',
-    headlineAccent: 'Studio Architecture.',
+    badge: 'v0.1.60',
+    headlineTop: 'FFmpeg Cache &',
+    headlineAccent: 'Auto-Updater',
     subtitle:
-      'Engineered for fast offline setup, lightweight silent updates, and seamless Windows shell integration.',
-    highlights: STUDIO_ARCH_HIGHLIGHTS,
+      'Decoupled first-run FFmpeg download with silent update staging and Explorer shell integration.',
+    highlights: RUNTIME_PACKAGING_HIGHLIGHTS,
   },
 };
 
-const LATEST_DEFINED_VERSION = '0.1.64';
+const LATEST_DEFINED_VERSION = '0.1.65';
 
-/**
- * Returns release notes metadata for the requested version, falling back cleanly
- * with the live version tag if a newer version has not added custom cards yet.
- */
 export function getReleaseNotesForVersion(version) {
   const cleanVer = String(version || LATEST_DEFINED_VERSION).replace(/^v/i, '');
   const entry = RELEASE_NOTES_BY_VERSION[cleanVer];
@@ -106,6 +131,7 @@ export function getReleaseNotesForVersion(version) {
   const fallback = RELEASE_NOTES_BY_VERSION[LATEST_DEFINED_VERSION];
   return {
     ...fallback,
-    badge: `Release v${cleanVer}`,
+    badge: 'What\'s New',
+    headlineAccent: `v${cleanVer}`,
   };
 }
