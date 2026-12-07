@@ -2,36 +2,36 @@
 
 ## Supported Versions
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 0.1.x   | :white_check_mark: |
-| < 0.1   | :x:                |
+| Version | Supported |
+| ------- | --------- |
+| 0.1.x   | Supported |
+| < 0.1   | Unsupported |
 
 ---
 
-## 🛡️ Defense-in-Depth Security Architecture
+## Security Architecture
 
-Compress I/O is designed with a **100% offline, privacy-first, and supply-chain hardened** model:
+Compress I/O runs locally and keeps builds verifiable from source commit to packaged binary:
 
-1. **Local Engine Hardening (`-protocol_whitelist`):**
-   - Native media engines (FFmpeg) are strictly whitelisted to `file,crypto,data,pipe`.
-   - All network calls, remote URLs, and nested protocols (e.g. `http://`, `subfile:`, `concat:`) are forcefully rejected at the engine level to prevent SSRF and local file inclusion exploits.
+1. **Local Engine Isolation (`-protocol_whitelist`):**
+   - Native media engines (FFmpeg) are restricted via `-protocol_whitelist file,crypto,data,pipe`.
+   - Network URLs and nested protocols (such as `http://`, `subfile:`, `concat:`) are rejected at the FFmpeg layer to prevent SSRF or unintended remote access.
 
-2. **Binary Provenance & Cryptographic Attestations (SLSA Level 3):**
-   - Official releases are cryptographically signed with **Sigstore** and verified via GitHub OIDC.
-   - Anyone can verify the authenticity and build provenance of official installers using the GitHub CLI:
+2. **Binary Provenance & Attestations (SLSA Level 3):**
+   - Official releases are attested with **Sigstore** and verified via GitHub OIDC.
+   - Verify any downloaded installer using the GitHub CLI:
      ```bash
      gh attestation verify <installer-binary> -R akshatrawat095/compress-io
      ```
 
 3. **Software Bill of Materials (SBOM):**
-   - Every official release publishes a standardized SPDX JSON SBOM (`compress-io-sbom.spdx.json`) detailing every dependency and cryptographic hash.
+   - Every official release publishes an SPDX JSON SBOM (`compress-io-sbom.spdx.json`) listing packaged dependencies.
 
-4. **CI/CD Hardening & Supply Chain Protection:**
-   - **StepSecurity `harden-runner`:** Monitors and blocks rogue egress network connections from build runners.
-   - **Automated Dependency Audits:** Continuous `npm audit` and `cargo audit` in CI pipelines.
-   - **OpenSSF Scorecard:** Automated weekly repo health and security posture evaluations.
-   - **Immutable Action Pinning:** All CI/CD actions are pinned to immutable 40-character commit SHAs.
+4. **CI/CD Supply Chain Controls:**
+   - **StepSecurity `harden-runner`:** Audits outbound connections from Linux CI runners.
+   - **Dependency Audits:** Automated `npm audit` and `cargo audit` checks in CI.
+   - **OpenSSF Scorecard:** Weekly automated repository security checks.
+   - **Commit SHA Pinning:** GitHub Actions workflows pin actions to full 40-character commit SHAs.
 
 ---
 
@@ -39,26 +39,21 @@ Compress I/O is designed with a **100% offline, privacy-first, and supply-chain 
 
 If you discover a security vulnerability in Compress I/O, **please do NOT open a public GitHub issue.**
 
-Instead, report it privately using **GitHub Security Advisories**:
-
-👉 [**Report a Vulnerability**](https://github.com/akshatrawat095/compress-io/security/advisories/new)
+Report it privately using [**GitHub Security Advisories**](https://github.com/akshatrawat095/compress-io/security/advisories/new).
 
 ### What to include
 
 - A clear description of the vulnerability
 - Steps to reproduce the issue
 - Affected version(s)
-- Any potential impact or exploit scenario
+- Potential impact
 
-### What to expect
+### Response timeline
 
 - **Acknowledgment** within **48 hours**
 - **Status update** within **7 days**
-- If accepted, a fix will be prioritized and included in the next patch release
-- If declined, you'll receive an explanation of why
+- Accepted issues are patched in the next release; declined reports receive an explanation.
 
 ---
-
-Thank you for helping keep Compress I/O safe! 🛡️
 
 > **Proprietary Notice:** Compress I/O is proprietary, closed-source software governed by [LICENSE](LICENSE) (`Copyright (c) 2026 Akshat Rawat. All Rights Reserved.`). Reporting a vulnerability does not grant rights to the source code.
