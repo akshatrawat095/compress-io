@@ -106,9 +106,7 @@ jobs:
               --base main \
               --head "$BRANCH" \
               --title "chore(security): auto-patch vulnerable dependencies" \
-              --body-file - <<'EOF'
-Automated security lockfile updates triggered by the scheduled audit check (`npm audit fix` and `cargo update` for crates with published patches).
-EOF
+              --body 'Automated security lockfile updates triggered by the scheduled audit check (`npm audit fix` and `cargo update` for crates with published patches).'
           else
             echo "Updated existing auto-patch PR #$EXISTING_PR."
           fi
